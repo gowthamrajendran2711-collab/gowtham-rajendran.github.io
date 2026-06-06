@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gowtham Rajendran — AI Engineer · Backend · ML Infrastructure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06060a;--bg2:#0b0b10;--bg3:#111118;--surface:#16161e;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.11);
+  --gold:#c9a84c;--gold2:#e8c870;--gold-dim:rgba(201,168,76,.13);--gold-glow:rgba(201,168,76,.05);
+  --text:#e8e4dd;--text2:#9a9490;--text3:#4e4c48;
+  --green:#3ddc84;--teal:#4bc8c8;--red:#e05555;--blue:#5588e0;--purple:#9966cc;
+  --ff-d:'Bebas Neue',sans-serif;--ff-s:'Cormorant Garamond',serif;--ff-m:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-m);font-size:13px;font-weight:300;line-height:1.7;overflow-x:hidden;cursor:none}
+::selection{background:var(--gold-dim);color:var(--gold2)}
+
+#cursor{position:fixed;top:0;left:0;z-index:9999;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:transform .15s,background .2s}
+#cursor-ring{position:fixed;top:0;left:0;z-index:9998;width:32px;height:32px;border:1px solid rgba(201,168,76,.4);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s}
+body.hovering #cursor{transform:translate(-50%,-50%) scale(2.5);background:var(--gold2)}
+body.hovering #cursor-ring{width:48px;height:48px;opacity:.4}
+canvas#canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35}
+.page{position:relative;z-index:1}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;border-bottom:1px solid transparent;transition:border-color .4s,background .4s}
+nav.scrolled{border-color:var(--border);background:rgba(6,6,10,.92);backdrop-filter:blur(14px)}
+.nav-logo{font-family:var(--ff-d);font-size:22px;letter-spacing:.15em;color:var(--gold);text-decoration:none}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{color:var(--text3);text-decoration:none;font-size:10px;letter-spacing:.2em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.nav-status{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--text3);letter-spacing:.1em}
+.nav-gh{display:flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--border2);text-decoration:none;color:var(--text2);font-size:10px;letter-spacing:.15em;text-transform:uppercase;transition:color .2s,border-color .2s}
+.nav-gh:hover{color:var(--gold);border-color:var(--gold)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:120px 48px 80px;position:relative}
+.hero-eyebrow{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:24px;display:flex;align-items:center;gap:16px;opacity:0;transform:translateY(20px);animation:fadeUp .8s .3s forwards}
+.hero-eyebrow::before{content:'';display:block;width:40px;height:1px;background:var(--gold)}
+.hero-name{font-family:var(--ff-d);font-size:clamp(80px,11vw,150px);line-height:.92;color:var(--text);opacity:0;transform:translateY(30px);animation:fadeUp .9s .5s forwards}
+.hero-name .accent{color:var(--gold)}
+.hero-title{font-family:var(--ff-s);font-size:clamp(20px,2.8vw,34px);font-weight:300;font-style:italic;color:var(--text2);margin-top:20px;opacity:0;transform:translateY(20px);animation:fadeUp .8s .7s forwards}
+.hero-desc{max-width:640px;margin-top:28px;color:var(--text2);line-height:1.9;opacity:0;transform:translateY(20px);animation:fadeUp .8s .9s forwards}
+.hero-desc p+p{margin-top:12px}
+.hero-desc .hl{color:var(--gold)}.hero-desc .em{color:var(--text);font-style:italic}
+.hero-metrics{display:flex;gap:48px;margin-top:56px;flex-wrap:wrap;opacity:0;transform:translateY(20px);animation:fadeUp .8s 1.1s forwards}
+.metric-item{display:flex;flex-direction:column;gap:4px}
+.metric-num{font-family:var(--ff-d);font-size:40px;color:var(--gold);line-height:1;letter-spacing:.03em}
+.metric-label{font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--text3)}
+.metric-div{width:1px;height:56px;background:var(--border2);align-self:center}
+.hero-scroll{position:absolute;bottom:36px;left:48px;display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--text3);opacity:0;animation:fadeUp .8s 1.5s forwards}
+.scroll-line{width:60px;height:1px;background:var(--text3);position:relative;overflow:hidden}
+.scroll-line::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:var(--gold);animation:scrollLine 2s 2s infinite}
+@keyframes scrollLine{0%{left:-100%}100%{left:100%}}
+@keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+section{padding:100px 48px;position:relative}
+.section-label{display:flex;align-items:center;gap:16px;font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:56px}
+.section-label::before{content:attr(data-num);font-family:var(--ff-d);font-size:11px;color:var(--text3)}
+.section-label::after{content:'';flex:1;max-width:80px;height:1px;background:var(--border2)}
+.section-title{font-family:var(--ff-d);font-size:clamp(44px,6.5vw,88px);line-height:.9;letter-spacing:.02em;margin-bottom:60px}
+
+.rv{opacity:0;transform:translateY(32px);transition:opacity .75s cubic-bezier(.16,1,.3,1),transform .75s cubic-bezier(.16,1,.3,1)}
+.rv.vis{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+.ticker{background:var(--bg3);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:11px 0;overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-flex;gap:40px;animation:ticker 32s linear infinite}
+.ticker-item{display:inline-flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3)}
+.ticker-item .g{color:var(--gold)}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+#about{background:var(--bg2)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+.about-body{font-family:var(--ff-s);font-size:19px;font-weight:300;line-height:1.75;color:var(--text2)}
+.about-body em{color:var(--text);font-style:italic}
+.stack-group{margin-bottom:20px}
+.stack-label{font-size:9px;letter-spacing:.32em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.stack-tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{padding:3px 9px;border:1px solid var(--border2);font-size:10px;color:var(--text2);letter-spacing:.04em;transition:border-color .2s,color .2s}
+.tag:hover{border-color:var(--gold);color:var(--gold)}
+
+.exp-list{display:flex;flex-direction:column}
+.exp-item{display:grid;grid-template-columns:200px 1fr;gap:40px;padding:44px 0;border-top:1px solid var(--border);position:relative}
+.exp-item::before{content:'';position:absolute;left:-48px;top:0;bottom:0;width:0;background:var(--gold-glow);transition:width .4s}
+.exp-item:hover::before{width:calc(100% + 96px)}
+.exp-period{font-size:10px;letter-spacing:.15em;color:var(--gold);margin-bottom:7px}
+.exp-company{font-family:var(--ff-s);font-size:20px;font-weight:300;color:var(--text);line-height:1.2}
+.exp-loc{font-size:10px;color:var(--text3);margin-top:4px}
+.exp-role{font-family:var(--ff-d);font-size:26px;letter-spacing:.05em;color:var(--text);margin-bottom:14px}
+.exp-bullets{list-style:none;margin-bottom:18px;display:flex;flex-direction:column;gap:9px}
+.exp-bullets li{color:var(--text2);font-size:12px;line-height:1.7;padding-left:14px;position:relative}
+.exp-bullets li::before{content:'—';position:absolute;left:0;color:var(--gold);font-size:10px}
+.exp-tags{display:flex;flex-wrap:wrap;gap:5px}
+.exp-tag{font-size:9px;letter-spacing:.15em;color:var(--gold);padding:2px 7px;border:1px solid var(--gold-dim)}
+
+.exp-item-early{padding:32px 0;border-top:1px solid var(--border)}
+.exp-early-inner{display:grid;grid-template-columns:200px 1fr;gap:40px}
+.exp-early-body{font-family:var(--ff-s);font-size:15px;font-weight:300;line-height:1.75;color:var(--text3);font-style:italic}
+.exp-early-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+
+#dsa{background:var(--bg2)}
+.dsa-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.dsa-big-num{font-family:var(--ff-d);font-size:clamp(90px,13vw,170px);color:var(--gold);line-height:.85}
+.dsa-big-num::after{content:'+';font-size:.42em;color:var(--gold2);vertical-align:top;margin-top:.12em;display:inline-block}
+.dsa-label{font-size:10px;letter-spacing:.35em;text-transform:uppercase;color:var(--text3);margin-top:-12px}
+.dsa-cats{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:28px}
+.dsa-cat{background:var(--bg3);padding:18px 22px;border-left:2px solid transparent;transition:border-color .3s,background .3s}
+.dsa-cat:hover{border-color:var(--gold);background:var(--surface)}
+.dsa-cat-name{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:var(--text3);margin-bottom:5px}
+.dsa-cat-val{font-family:var(--ff-d);font-size:22px;color:var(--text)}
+.dsa-body{font-family:var(--ff-s);font-size:19px;font-weight:300;line-height:1.75;color:var(--text2)}
+.dsa-body em{color:var(--text);font-style:italic}
+.dsa-body .gold{color:var(--gold)}
+.dsa-platforms{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.dsa-platform{padding:5px 14px;border:1px solid var(--border2);font-size:10px;color:var(--text2);letter-spacing:.12em;text-transform:uppercase;text-decoration:none;transition:border-color .2s,color .2s}
+.dsa-platform:hover{border-color:var(--gold);color:var(--gold)}
+
+/* Projects */
+#projects{background:var(--bg)}
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:48px}
+.proj-teaser{background:var(--bg3);padding:44px;position:relative;overflow:hidden;transition:background .3s;display:flex;flex-direction:column}
+.proj-teaser:hover{background:var(--surface)}
+.proj-teaser::before{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.proj-teaser:hover::before{transform:scaleX(1)}
+.pt-num{font-family:var(--ff-d);font-size:48px;color:var(--border2);line-height:1;margin-bottom:16px;transition:color .3s}
+.proj-teaser:hover .pt-num{color:var(--gold-dim)}
+.pt-cat{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.pt-name{font-family:var(--ff-d);font-size:clamp(26px,2.8vw,38px);line-height:.95;color:var(--text);margin-bottom:12px}
+.pt-desc{font-family:var(--ff-s);font-size:15px;font-weight:300;line-height:1.7;color:var(--text2);margin-bottom:20px;flex:1}
+.pt-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:24px}
+.pt-tag{padding:2px 8px;border:1px solid var(--border);font-size:9px;color:var(--text3);letter-spacing:.08em}
+.pt-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pt-btn{padding:8px 16px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;text-decoration:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:none;font-family:var(--ff-m)}
+.pt-btn.primary{border:1px solid var(--gold);color:var(--gold)}
+.pt-btn.primary:hover{background:var(--gold);color:#000}
+.pt-btn.ghost{border:1px solid var(--border2);color:var(--text2)}
+.pt-btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+.proj-featured{grid-column:1/-1}
+.proj-featured .proj-teaser{flex-direction:row;gap:60px;align-items:flex-start}
+.proj-featured .pt-left{flex:1}
+.proj-featured .pt-right{width:360px;flex-shrink:0}
+.proj-featured-badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.22);font-size:8px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+
+.mini-arch{background:#060609;border:1px solid rgba(201,168,76,.1);padding:16px;font-family:var(--ff-m);font-size:10px;line-height:1.8;white-space:pre;overflow-x:auto;color:var(--text3)}
+.mini-arch .ag{color:var(--gold)}.mini-arch .at{color:var(--teal)}.mini-arch .agr{color:var(--green)}.mini-arch .ar{color:var(--red)}.mini-arch .ab{color:var(--blue)}
+
+.pt-tradeoff{margin-top:16px;padding:10px 14px;background:rgba(201,168,76,.04);border-left:2px solid var(--gold-dim);font-size:10px;color:var(--text3);line-height:1.6}
+.pt-tradeoff strong{color:var(--gold)}
+
+.explore-btn-wrap{text-align:center;padding-top:20px;border-top:1px solid var(--border)}
+.explore-btn{display:inline-flex;align-items:center;gap:14px;padding:14px 40px;border:1px solid var(--gold);color:var(--gold);text-decoration:none;font-size:11px;letter-spacing:.25em;text-transform:uppercase;transition:background .2s,color .2s}
+.explore-btn:hover{background:var(--gold);color:#000}
+.explore-btn::after{content:'→'}
+
+/* Metrics inline */
+.pt-metrics{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.pt-metric{display:flex;flex-direction:column;gap:2px}
+.pt-metric-val{font-family:var(--ff-d);font-size:22px;color:var(--gold);line-height:1}
+.pt-metric-label{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text3)}
+
+/* Skills */
+#skills{background:var(--bg2)}
+.skills-intro{max-width:560px;margin-bottom:52px;font-family:var(--ff-s);font-size:18px;font-weight:300;line-height:1.8;color:var(--text2)}
+.skills-intro em{color:var(--text);font-style:italic}
+.skills-matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:40px}
+.skill-block{background:var(--bg3);padding:32px;transition:background .3s}
+.skill-block:hover{background:var(--surface)}
+.skill-block-title{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+.skill-item{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}
+.skill-item:last-child{border-bottom:none}
+.skill-name{font-size:11px;color:var(--text2)}
+.skill-bar-wrap{width:56px;height:2px;background:var(--border2)}
+.skill-bar{height:100%;background:var(--gold);transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+.skills-reasoning{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}
+.sr-box{background:var(--bg3);padding:28px;border-top:2px solid transparent;transition:border-color .3s}
+.sr-box:hover{border-color:var(--gold)}
+.sr-title{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+.sr-choice{font-family:var(--ff-d);font-size:20px;color:var(--text);margin-bottom:10px}
+.sr-body{font-size:11px;color:var(--text2);line-height:1.7}
+.sr-body strong{color:var(--text)}
+
+/* Principles */
+#principles{background:var(--bg)}
+.principles-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.principle-box{background:var(--bg3);padding:32px;border-bottom:2px solid transparent;transition:border-color .3s,background .3s}
+.principle-box:hover{border-color:var(--gold);background:var(--surface)}
+.principle-icon{font-family:var(--ff-d);font-size:34px;color:var(--gold);line-height:1;margin-bottom:14px}
+.principle-title{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--text2);margin-bottom:10px}
+.principle-body{font-size:11px;color:var(--text3);line-height:1.75}
+.principle-body em{color:var(--text2);font-style:normal}
+
+/* System Narrative */
+#narrative{background:var(--bg2);padding:80px 48px}
+.narrative-inner{max-width:900px;margin:0 auto}
+.narrative-title{font-family:var(--ff-d);font-size:clamp(36px,5vw,64px);line-height:.9;margin-bottom:40px}
+.narrative-flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin-bottom:44px}
+.nf-step{background:var(--bg3);padding:20px 24px;flex:1;min-width:160px;border:1px solid var(--border)}
+.nf-step-label{font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.nf-step-name{font-family:var(--ff-d);font-size:18px;color:var(--gold)}
+.nf-step-desc{font-size:10px;color:var(--text3);margin-top:4px;line-height:1.5}
+.nf-arrow{font-size:18px;color:var(--text3);padding:0 8px;flex-shrink:0}
+.narrative-body{font-family:var(--ff-s);font-size:18px;font-weight:300;line-height:1.8;color:var(--text2)}
+.narrative-body em{color:var(--text);font-style:italic}
+
+/* Production Proof */
+#proof{background:var(--bg3)}
+.proof-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}
+.proof-card{background:var(--bg2);padding:28px;transition:background .3s}
+.proof-card:hover{background:var(--surface)}
+.proof-card-label{font-size:8px;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.proof-card-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.proof-terminal{background:#040406;border:1px solid rgba(255,255,255,.05);padding:14px 16px;font-family:var(--ff-m);font-size:10px;line-height:1.85;color:var(--text3);margin-bottom:12px}
+.proof-terminal .pt-g{color:var(--green)}.proof-terminal .pt-y{color:var(--gold)}.proof-terminal .pt-r{color:var(--red)}.proof-terminal .pt-b{color:var(--blue)}.proof-terminal .pt-t{color:var(--teal)}
+.proof-note{font-size:10px;color:var(--text3);line-height:1.6;font-style:italic}
+.proof-note strong{color:var(--text2);font-style:normal}
+
+#contact{min-height:46vh;display:flex;flex-direction:column;justify-content:center;text-align:center;border-top:1px solid var(--border)}
+.contact-title{font-family:var(--ff-d);font-size:clamp(56px,9vw,130px);line-height:.9;color:var(--text);margin-bottom:44px}
+.contact-title .line2{color:var(--gold)}
+.contact-links{display:flex;justify-content:center;gap:44px;flex-wrap:wrap}
+.contact-link{display:flex;flex-direction:column;align-items:center;gap:7px;text-decoration:none;color:var(--text2);transition:color .2s}
+.contact-link:hover{color:var(--gold)}
+.cl-label{font-size:9px;letter-spacing:.3em;text-transform:uppercase}
+.cl-val{font-family:var(--ff-s);font-size:17px;font-style:italic}
+footer{padding:28px 48px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border)}
+.footer-copy{font-size:10px;color:var(--text3)}
+.footer-right{font-size:10px;color:var(--text3)}
+.footer-right .gold{color:var(--gold)}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2)}::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+
+/* ══ CASE STUDY MODALS ══ */
+.cs-overlay{position:fixed;inset:0;z-index:500;background:rgba(6,6,10,.97);backdrop-filter:blur(20px);opacity:0;pointer-events:none;transition:opacity .45s cubic-bezier(.16,1,.3,1);overflow-y:auto}
+.cs-overlay.open{opacity:1;pointer-events:all}
+.cs-modal{max-width:1080px;margin:0 auto;padding:100px 48px 80px;opacity:0;transform:translateY(44px);transition:opacity .5s .12s cubic-bezier(.16,1,.3,1),transform .5s .12s cubic-bezier(.16,1,.3,1)}
+.cs-overlay.open .cs-modal{opacity:1;transform:translateY(0)}
+.cs-close{position:fixed;top:24px;right:36px;background:none;border:1px solid var(--border2);color:var(--text2);width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:20px;z-index:501;transition:border-color .2s,color .2s,background .2s;font-family:var(--ff-m)}
+.cs-close:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+.cs-header{margin-bottom:52px;padding-bottom:40px;border-bottom:1px solid var(--border)}
+.cs-eyebrow{font-size:9px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.cs-title{font-family:var(--ff-d);font-size:clamp(48px,7vw,90px);line-height:.88;color:var(--text);margin-bottom:16px}
+.cs-subtitle{font-family:var(--ff-s);font-size:19px;font-style:italic;font-weight:300;color:var(--text2);margin-bottom:32px}
+.cs-metrics{display:flex;gap:0;flex-wrap:wrap;border:1px solid var(--border)}
+.cs-metric{flex:1;min-width:130px;padding:22px 26px;border-right:1px solid var(--border)}
+.cs-metric:last-child{border-right:none}
+.cs-metric-val{font-family:var(--ff-d);font-size:34px;color:var(--gold);line-height:1;margin-bottom:4px}
+.cs-metric-note{font-size:8px;color:var(--text3);letter-spacing:.1em;margin-bottom:2px;font-style:italic}
+.cs-metric-label{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:var(--text3)}
+.cs-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:2px}
+.cs-panel{background:var(--bg3);padding:32px}
+.cs-panel-full{background:var(--bg3);padding:32px;margin-bottom:2px}
+.cs-panel-title{font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.cs-panel-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.cs-arch{background:#050507;border:1px solid rgba(201,168,76,.08);padding:18px 20px;font-family:var(--ff-m);font-size:10.5px;line-height:1.95;white-space:pre;overflow-x:auto;color:var(--text3);margin-bottom:0}
+.cs-arch .ag{color:var(--gold)}.cs-arch .at{color:var(--teal)}.cs-arch .agr{color:var(--green)}.cs-arch .ar{color:var(--red)}.cs-arch .ab{color:var(--blue)}.cs-arch .ap{color:var(--purple)}
+.cs-bullets{list-style:none;display:flex;flex-direction:column;gap:9px}
+.cs-bullets li{color:var(--text2);font-size:12px;line-height:1.7;padding-left:16px;position:relative}
+.cs-bullets li::before{content:'▸';position:absolute;left:0;color:var(--gold);font-size:10px;top:2px}
+.cs-bullets li strong{color:var(--text)}
+.cs-errorlog{background:#0b0506;border:1px solid rgba(224,85,85,.15);padding:16px 18px;font-family:var(--ff-m);font-size:10px;line-height:1.9;color:#a06060;margin-top:0}
+.cs-errorlog .er{color:#e07070}.cs-errorlog .ef{color:var(--green)}.cs-errorlog .ew{color:#d4a853}
+.cs-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+.cs-chip{padding:3px 10px;border:1px solid var(--border2);font-size:9px;color:var(--text2);letter-spacing:.06em;transition:border-color .2s,color .2s}
+.cs-chip:hover{border-color:var(--gold);color:var(--gold)}
+.cs-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.cs-badge-btn{display:inline-flex;align-items:center;gap:7px;padding:5px 13px;border:1px solid var(--border2);font-size:9px;color:var(--text3);text-decoration:none;letter-spacing:.12em;text-transform:uppercase;transition:all .2s;font-family:var(--ff-m)}
+.cs-badge-btn:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+.cs-badge-btn .dot{width:5px;height:5px;border-radius:50%;display:inline-block}
+.dot-green{background:var(--green)}.dot-gold{background:var(--gold)}.dot-blue{background:var(--blue)}.dot-teal{background:var(--teal)}.dot-red{background:var(--red)}.dot-purple{background:var(--purple)}
+.cs-tradeoff{background:rgba(75,200,200,.03);border:1px solid rgba(75,200,200,.12);padding:18px 22px;margin-top:2px}
+.cs-tradeoff-label{font-size:8px;letter-spacing:.3em;text-transform:uppercase;color:var(--teal);margin-bottom:8px}
+.cs-tradeoff-text{font-size:11px;color:var(--text2);line-height:1.7}
+.cs-tradeoff-text strong{color:var(--text)}
+</style>
+</head>
+<body>
+<div id="cursor"></div><div id="cursor-ring"></div>
+<canvas id="canvas"></canvas>
+
+<nav id="nav">
+  <a class="nav-logo" href="index.html">GR</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#dsa">DSA</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="projects.html">All Projects</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-status"><span class="status-dot"></span><span>Available · India</span></div>
+    <a class="nav-gh" href="https://github.com/gowthamrajendran2711-collab" target="_blank">⬡ GitHub</a>
+  </div>
+</nav>
+
+<!-- ══ MODAL 1: TurboServe — LLM Inference & Serving ══ -->
+<div class="cs-overlay" id="cs-turboserve">
+  <button class="cs-close" onclick="closeModal('cs-turboserve')">✕</button>
+  <div class="cs-modal">
+    <div class="cs-header">
+      <div class="cs-eyebrow">★ Top Pick · LLM Infrastructure · 01</div>
+      <div class="cs-title">TURBOSERVE<br>LLM SERVING</div>
+      <div class="cs-subtitle">High-throughput LLM serving platform: vLLM + FastAPI gateway + Kubernetes HPA + full Prometheus/Grafana observability.</div>
+      <div class="cs-metrics">
+        <div class="cs-metric"><div class="cs-metric-val">12.4K</div><div class="cs-metric-note">Llama-3-70B, 4×A100</div><div class="cs-metric-label">Tokens/sec</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">280ms</div><div class="cs-metric-note">p95, streaming</div><div class="cs-metric-label">Time to First Token</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">4×</div><div class="cs-metric-note">vs naive serving</div><div class="cs-metric-label">Throughput Gain</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">45%</div><div class="cs-metric-note">GPTQ/AWQ quant</div><div class="cs-metric-label">Cost Reduction</div></div>
+      </div>
+    </div>
+    <div class="cs-panel-full">
+      <div class="cs-panel-title">Architecture</div>
+      <div class="cs-arch"><span class="at">Client Requests</span>  (HTTP / SSE streaming)
+          │
+          ▼
+<span class="ag">[ FastAPI Gateway ]</span>
+  Auth middleware · Rate limiting · Request validation
+  Streaming SSE handler · Shadow traffic split (A/B)
+          │
+          ▼
+<span class="ag">[ vLLM Engine ]</span>
+  PagedAttention — KV-cache memory management
+  Continuous batching — no fixed batch sizes
+  4-bit GPTQ/AWQ quantization (–45% cost)
+  Tensor parallelism across GPU nodes
+          │
+    ┌─────┴──────────────┐
+    ▼                    ▼
+<span class="agr">Model A (prod)</span>       <span class="agr">Model B (shadow)</span>
+  Main inference         Traffic mirror
+  100% traffic           0-cost validation
+          │
+          ▼
+<span class="ab">[ Kubernetes HPA ]</span>
+  CPU + queue-depth custom metrics
+  Scale 2→8 pods in &lt;90s
+          │
+<span class="ab">[ Prometheus + Grafana ]</span>
+  tokens/sec · TTFT · queue depth · GPU util%</div>
+    </div>
+    <div class="cs-grid">
+      <div class="cs-panel">
+        <div class="cs-panel-title">What I Built</div>
+        <ul class="cs-bullets">
+          <li><strong>PagedAttention + continuous batching</strong> — 4× throughput vs naive single-request serving; KV-cache utilization at 94% GPU memory efficiency</li>
+          <li><strong>GPTQ/AWQ quantization pipeline</strong> — 4-bit quant on Llama-3-70B maintained production-quality outputs while cutting inference cost by 45%</li>
+          <li><strong>Shadow deployment system</strong> — traffic mirroring to candidate model with automated metric comparison; zero-risk model upgrades</li>
+          <li><strong>Custom HPA metrics</strong> — Kubernetes scales on queue depth (not just CPU), preventing latency spikes under bursty load patterns</li>
+        </ul>
+      </div>
+      <div class="cs-panel">
+        <div class="cs-panel-title">Hardest Problem: KV-Cache Memory OOM</div>
+        <ul class="cs-bullets">
+          <li>Initial deployment hit OOM errors on long-context requests. Naive KV-cache allocation reserved memory upfront per request — 70B model left no room for batching.</li>
+          <li>Fix: vLLM's PagedAttention allocates KV-cache in pages on demand, not upfront. GPU utilization jumped from 60% to 94%. Throughput went from ~3K to 12.4K tokens/sec.</li>
+        </ul>
+        <div class="cs-errorlog">
+<span class="er">ERROR</span> CUDA OOM: KV-cache alloc failed
+  70B model + naive alloc = 0 batching
+  GPU util: 60%, throughput: ~3K tok/s
+
+<span class="ef">FIX</span>   vLLM PagedAttention — paged KV alloc
+  Continuous batching — no fixed slots
+  Result: 12.4K tok/s, GPU util 94%</div>
+      </div>
+    </div>
+    <div class="cs-tradeoff">
+      <div class="cs-tradeoff-label">Why vLLM over TGI or Triton?</div>
+      <div class="cs-tradeoff-text"><strong>TGI</strong> is solid for basic HuggingFace model serving but lacks vLLM's PagedAttention memory management. <strong>Triton</strong> is excellent for custom CUDA kernels and non-LLM models. <strong>vLLM</strong> wins for LLM serving specifically: PagedAttention + continuous batching is the best memory/throughput tradeoff at scale, and the Python API integrates cleanly into a FastAPI gateway without C++ knowledge.</div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="cs-chips">
+        <span class="cs-chip">vLLM</span><span class="cs-chip">FastAPI</span><span class="cs-chip">Kubernetes HPA</span><span class="cs-chip">GPTQ / AWQ</span><span class="cs-chip">Prometheus</span><span class="cs-chip">Grafana</span><span class="cs-chip">AWS EKS</span><span class="cs-chip">Docker</span><span class="cs-chip">Tensor Parallelism</span>
+      </div>
+      <div class="cs-badges" style="margin-top:16px">
+        <a class="cs-badge-btn" href="https://github.com/gowthamrajendran2711-collab/TurboServe" target="_blank"><span class="dot dot-green"></span>GitHub Repo</a>
+        <span class="cs-badge-btn"><span class="dot dot-gold"></span>12.4K tok/s</span>
+        <span class="cs-badge-btn"><span class="dot dot-teal"></span>vLLM PagedAttn</span>
+        <span class="cs-badge-btn"><span class="dot dot-blue"></span>K8s Autoscale</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL 2: NeuralRAG ══ -->
+<div class="cs-overlay" id="cs-neuralrag">
+  <button class="cs-close" onclick="closeModal('cs-neuralrag')">✕</button>
+  <div class="cs-modal">
+    <div class="cs-header">
+      <div class="cs-eyebrow">RAG · Production AI · Retrieval Evaluation · 02</div>
+      <div class="cs-title">NEURALRAG<br>PLATFORM</div>
+      <div class="cs-subtitle">Production-grade RAG platform with async ingestion, hybrid search, contextual reranking, and RAGAS automated evaluation harness.</div>
+      <div class="cs-metrics">
+        <div class="cs-metric"><div class="cs-metric-val">94.2%</div><div class="cs-metric-note">RAGAS faithfulness</div><div class="cs-metric-label">Faithfulness</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">&lt;180ms</div><div class="cs-metric-note">p95 end-to-end</div><div class="cs-metric-label">Query Latency</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">Hybrid</div><div class="cs-metric-note">dense + sparse + rerank</div><div class="cs-metric-label">Retrieval</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">RAGAS</div><div class="cs-metric-note">CI-gated evals</div><div class="cs-metric-label">Auto Eval</div></div>
+      </div>
+    </div>
+    <div class="cs-panel-full">
+      <div class="cs-panel-title">Architecture</div>
+      <div class="cs-arch"><span class="at">Documents</span> (PDF · DOCX · HTML · Markdown)
+          │  Async ingestion worker (Celery + Redis)
+          ▼
+<span class="ag">[ Ingestion Pipeline ]</span>
+  ChunkMaster chunking strategies (semantic/recursive)
+  BGE-Large embeddings (1024-dim)
+  Qdrant collection — HNSW index, ef=128
+          │
+          ▼
+<span class="ag">[ Hybrid Retrieval ]</span>
+  Dense: Qdrant vector search (top-50)
+  Sparse: BM25 keyword matching (top-50)
+  Fusion: RRF k=60
+          │
+          ▼
+<span class="ag">[ Reranking ]</span>
+  Cross-encoder (BGE-Reranker-Large)
+  Top-10 → Top-5 precision boost
+          │
+          ▼
+<span class="agr">LLM Generation</span>  (OpenAI / Anthropic / local)
+  Context window management · Citation injection
+          │
+<span class="ab">[ RAGAS Evaluation ]</span>  — CI pipeline
+  Faithfulness · Context recall · Answer relevancy</div>
+    </div>
+    <div class="cs-grid">
+      <div class="cs-panel">
+        <div class="cs-panel-title">What I Built</div>
+        <ul class="cs-bullets">
+          <li><strong>Multi-format async ingestion</strong> — Celery workers process PDF/DOCX/HTML in parallel; ingestion rate ~200 docs/min without blocking the query path</li>
+          <li><strong>Contextual reranking</strong> — BGE-Reranker-Large cross-encoder adds +8 points faithfulness over pure dense retrieval on evaluation set</li>
+          <li><strong>RAGAS CI gate</strong> — automated faithfulness, context recall, and answer relevancy scores computed on every PR; deploy blocked if faithfulness drops below 0.90</li>
+          <li><strong>Multi-KB routing</strong> — query classifier routes to correct Qdrant collection; avoids cross-domain context contamination</li>
+        </ul>
+      </div>
+      <div class="cs-panel">
+        <div class="cs-panel-title">Hardest Problem: Hallucination on Long Docs</div>
+        <ul class="cs-bullets">
+          <li>On documents &gt;50 pages, context window overflow caused the LLM to hallucinate facts not in any retrieved chunk. RAGAS faithfulness dropped to 0.71.</li>
+          <li>Fix: late chunking with paragraph-level semantic boundaries + cross-encoder reranking. LLM only sees 5 highly relevant chunks, not 20 noisy ones. Faithfulness recovered to 0.942.</li>
+        </ul>
+        <div class="cs-errorlog">
+<span class="ew">WARN</span>  RAGAS faithfulness=0.71 on long docs
+  LLM hallucinating facts not in chunks
+  — context noise from 20 mediocre chunks
+
+<span class="ef">FIX</span>   semantic chunking + BGE-Reranker
+  Top-5 high-precision chunks only
+  Result: faithfulness → 0.942</div>
+      </div>
+    </div>
+    <div class="cs-tradeoff">
+      <div class="cs-tradeoff-label">Why Qdrant over Pinecone?</div>
+      <div class="cs-tradeoff-text"><strong>Pinecone</strong> is fully managed and zero-ops, but expensive at scale and limited for self-hosted deployments. <strong>Qdrant</strong> runs in Docker locally and on Kubernetes in prod with the same API — no vendor lock-in, full control over HNSW parameters (ef, m), and payload filtering built-in. For a production RAG system requiring multi-KB routing and payload-based filtering, Qdrant's flexibility is worth the operational overhead.</div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="cs-chips">
+        <span class="cs-chip">Qdrant</span><span class="cs-chip">BGE-Large embeddings</span><span class="cs-chip">BGE-Reranker</span><span class="cs-chip">FastAPI</span><span class="cs-chip">Celery</span><span class="cs-chip">Redis</span><span class="cs-chip">RAGAS</span><span class="cs-chip">LangSmith</span><span class="cs-chip">BM25</span>
+      </div>
+      <div class="cs-badges" style="margin-top:16px">
+        <a class="cs-badge-btn" href="https://github.com/gowthamrajendran2711-collab/NeuralRAG" target="_blank"><span class="dot dot-green"></span>GitHub Repo</a>
+        <span class="cs-badge-btn"><span class="dot dot-gold"></span>94.2% Faithfulness</span>
+        <span class="cs-badge-btn"><span class="dot dot-teal"></span>RAGAS CI Gate</span>
+        <span class="cs-badge-btn"><span class="dot dot-purple"></span>Hybrid Retrieval</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL 3: PolyAgent ══ -->
+<div class="cs-overlay" id="cs-polyagent">
+  <button class="cs-close" onclick="closeModal('cs-polyagent')">✕</button>
+  <div class="cs-modal">
+    <div class="cs-header">
+      <div class="cs-eyebrow">Multi-Agent · LangGraph · AI Infrastructure · 03</div>
+      <div class="cs-title">POLYAGENT<br>FRAMEWORK</div>
+      <div class="cs-subtitle">Production multi-agent system with supervisor orchestration, persistent memory, 20+ tools, and full OpenTelemetry observability.</div>
+      <div class="cs-metrics">
+        <div class="cs-metric"><div class="cs-metric-val">20+</div><div class="cs-metric-note">extensible tool registry</div><div class="cs-metric-label">Built-in Tools</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">OTel</div><div class="cs-metric-note">every agent step traced</div><div class="cs-metric-label">Observability</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">Dual</div><div class="cs-metric-note">Redis + PostgreSQL</div><div class="cs-metric-label">Memory Stores</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">&lt;2s</div><div class="cs-metric-note">p95 tool call round-trip</div><div class="cs-metric-label">Tool Latency</div></div>
+      </div>
+    </div>
+    <div class="cs-panel-full">
+      <div class="cs-panel-title">Architecture</div>
+      <div class="cs-arch"><span class="at">User Task</span>  →  FastAPI endpoint
+          │
+          ▼
+<span class="ag">[ Orchestrator Agent ]</span>  (Supervisor/Router)
+  LangGraph StateGraph — task decomposition
+  Routes to specialized sub-agents
+          │
+    ┌─────┼──────────────────────┐
+    ▼     ▼                      ▼
+<span class="agr">Research</span>  <span class="agr">Code</span>               <span class="agr">Analysis</span>
+Agent     Agent              Agent
+Web       Python exec        Data tools
+search    Sandboxed          Charting
+    │           │                 │
+    └─────┬─────┘─────────────────┘
+          │
+<span class="ag">[ Memory System ]</span>
+  Short-term: Redis (session context)
+  Long-term: PostgreSQL + pgvector
+  Semantic retrieval: cosine similarity
+          │
+<span class="ab">[ OpenTelemetry ]</span>  → Jaeger / Grafana Tempo
+  Every LLM call · tool call · agent hop traced
+  Full span tree: task → subtasks → tool results</div>
+    </div>
+    <div class="cs-grid">
+      <div class="cs-panel">
+        <div class="cs-panel-title">What I Built</div>
+        <ul class="cs-bullets">
+          <li><strong>Supervisor routing</strong> — LangGraph StateGraph; orchestrator classifies task type and routes to specialist agent; fallback to generalist if no match</li>
+          <li><strong>Dual memory architecture</strong> — Redis for hot session context (&lt;1ms), PostgreSQL + pgvector for semantic long-term retrieval; agents reference past tasks</li>
+          <li><strong>Sandboxed code execution</strong> — Python agent runs user-requested code in Docker sandbox with resource limits; output captured and returned to agent context</li>
+          <li><strong>OTel trace propagation</strong> — trace_id injected into every LLM call header; Grafana Tempo shows full execution tree including tool call latencies</li>
+        </ul>
+      </div>
+      <div class="cs-panel">
+        <div class="cs-panel-title">Hardest Problem: Infinite Tool Loops</div>
+        <ul class="cs-bullets">
+          <li>Research agent entered infinite loops: web_search → summarize → web_search again. LangGraph graph had no termination guard, cost spiraled.</li>
+          <li>Fix: max_iterations=10 per agent with explicit DONE state in StateGraph. Added confidence threshold check — if tool results don't improve answer quality by &gt;5%, stop and return.</li>
+        </ul>
+        <div class="cs-errorlog">
+<span class="er">ERROR</span> Agent loop: 47 tool calls, no DONE
+  web_search → summarize → web_search
+  Cost: $2.40 per query, timeout after 120s
+
+<span class="ef">FIX</span>   max_iterations=10 + DONE state gate
+  Confidence threshold: stop if Δ &lt;5%
+  Result: avg 4.2 tool calls, &lt;$0.18/query</div>
+      </div>
+    </div>
+    <div class="cs-tradeoff">
+      <div class="cs-tradeoff-label">Why LangGraph over CrewAI or AutoGen?</div>
+      <div class="cs-tradeoff-text"><strong>CrewAI</strong> is high-level and fast to prototype but opaque for debugging — hard to inspect intermediate states. <strong>AutoGen</strong> is conversational and powerful but stateless by default. <strong>LangGraph</strong> gives explicit StateGraph control: you define every node, edge, and state transition. That explicitness is essential for production — you can trace, debug, and test each agent step independently.</div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="cs-chips">
+        <span class="cs-chip">LangGraph</span><span class="cs-chip">LangChain</span><span class="cs-chip">PostgreSQL + pgvector</span><span class="cs-chip">Redis</span><span class="cs-chip">OpenTelemetry</span><span class="cs-chip">Jaeger</span><span class="cs-chip">FastAPI</span><span class="cs-chip">Docker</span>
+      </div>
+      <div class="cs-badges" style="margin-top:16px">
+        <a class="cs-badge-btn" href="https://github.com/gowthamrajendran2711-collab/PolyAgent" target="_blank"><span class="dot dot-green"></span>GitHub Repo</a>
+        <span class="cs-badge-btn"><span class="dot dot-gold"></span>LangGraph</span>
+        <span class="cs-badge-btn"><span class="dot dot-teal"></span>OTel Traces</span>
+        <span class="cs-badge-btn"><span class="dot dot-blue"></span>Dual Memory</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAL 4: GuardRail ══ -->
+<div class="cs-overlay" id="cs-guardrail">
+  <button class="cs-close" onclick="closeModal('cs-guardrail')">✕</button>
+  <div class="cs-modal">
+    <div class="cs-header">
+      <div class="cs-eyebrow">LLM Safety · AI Compliance · Hallucination Detection · 04</div>
+      <div class="cs-title">GUARDRAIL<br>SAFETY LAYER</div>
+      <div class="cs-subtitle">Production LLM safety middleware: PII detection, hallucination scoring, content filtering, and schema validation as a FastAPI proxy.</div>
+      <div class="cs-metrics">
+        <div class="cs-metric"><div class="cs-metric-val">97.3%</div><div class="cs-metric-note">synthetic PII dataset</div><div class="cs-metric-label">PII Recall</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">2.1%</div><div class="cs-metric-note">false positives</div><div class="cs-metric-label">FP Rate</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">&lt;8ms</div><div class="cs-metric-note">p95 proxy overhead</div><div class="cs-metric-label">Added Latency</div></div>
+        <div class="cs-metric"><div class="cs-metric-val">50+</div><div class="cs-metric-note">entity types, 15 langs</div><div class="cs-metric-label">PII Entity Types</div></div>
+      </div>
+    </div>
+    <div class="cs-panel-full">
+      <div class="cs-panel-title">Architecture — Safety Proxy Pipeline</div>
+      <div class="cs-arch"><span class="at">Client Request</span>  →  POST /v1/chat/completions
+          │
+          ▼
+<span class="ag">[ INPUT VALIDATORS ]</span>  ~2ms
+  PII detection (Presidio — 50+ entity types)
+  Prompt injection detection
+  Content policy check (toxicity classifier)
+          │  Block if violation → 422 + audit log
+          ▼
+<span class="ag">[ LLM Provider ]</span>  (OpenAI / Anthropic / local)
+  Passthrough — GuardRail is transparent proxy
+          │
+          ▼
+<span class="ag">[ OUTPUT VALIDATORS ]</span>  ~4–6ms
+  Schema validation (Pydantic structured output)
+  Hallucination scoring (NLI + LLM-judge dual)
+  PII scrubbing in response (redaction)
+  Custom rule-based output guardrails
+          │
+          ▼
+<span class="agr">Clean Response</span>  →  Client
+  + Full audit log (PostgreSQL)
+  PII replaced with [REDACTED-TYPE]</div>
+    </div>
+    <div class="cs-grid">
+      <div class="cs-panel">
+        <div class="cs-panel-title">What I Built</div>
+        <ul class="cs-bullets">
+          <li><strong>Dual hallucination detection</strong> — NLI entailment score (fast, &lt;3ms) + LLM-judge for borderline cases (&gt;5ms); NLI handles 87% of cases, LLM-judge only on uncertain range</li>
+          <li><strong>Presidio PII engine</strong> — Microsoft Presidio with custom recognizers; 97.3% recall on synthetic dataset covering 50+ entity types in 15 languages</li>
+          <li><strong>Audit log with PII redaction</strong> — every request/response logged with PII replaced before storage; compliance-ready for GDPR/HIPAA contexts</li>
+          <li><strong>Transparent proxy design</strong> — OpenAI-compatible API; drop-in replacement requiring zero client-side changes</li>
+        </ul>
+      </div>
+      <div class="cs-panel">
+        <div class="cs-panel-title">Hardest Problem: NLI False Positives</div>
+        <ul class="cs-bullets">
+          <li>Pure NLI hallucination scoring flagged correct factual responses as hallucinations when the LLM paraphrased source content. NLI checks entailment, not equivalence — paraphrase = low score.</li>
+          <li>Fix: two-stage check. NLI score &gt;0.75 = pass, &lt;0.3 = fail, middle band goes to LLM judge with source document. False positive rate dropped from 18% to 4.2%.</li>
+        </ul>
+        <div class="cs-errorlog">
+<span class="ew">WARN</span>  NLI hallucination FP rate: 18%
+  Correct paraphrases flagged as hallucination
+  NLI checks entailment, not equivalence
+
+<span class="ef">FIX</span>   Two-stage: NLI score banding
+  0.75+ = pass · &lt;0.3 = fail
+  Middle band → LLM judge (source doc)
+  Result: FP rate 18% → 4.2%</div>
+      </div>
+    </div>
+    <div class="cs-tradeoff">
+      <div class="cs-tradeoff-label">Why NLI + LLM judge over pure LLM judge?</div>
+      <div class="cs-tradeoff-text"><strong>Pure LLM judge</strong> is accurate but slow (&gt;200ms) and expensive — calling an LLM to judge every LLM response doubles cost. <strong>Pure NLI</strong> is fast (&lt;3ms) but has high false positive rate on paraphrase and creative content. The <strong>two-stage hybrid</strong> runs NLI first; only borderline cases (15% of traffic) go to LLM judge. Result: 97% of requests handled under 3ms, LLM judge only where it matters.</div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="cs-chips">
+        <span class="cs-chip">Microsoft Presidio</span><span class="cs-chip">FastAPI</span><span class="cs-chip">Pydantic</span><span class="cs-chip">NLI (DeBERTa)</span><span class="cs-chip">PostgreSQL</span><span class="cs-chip">Docker</span><span class="cs-chip">Prometheus</span>
+      </div>
+      <div class="cs-badges" style="margin-top:16px">
+        <a class="cs-badge-btn" href="https://github.com/gowthamrajendran2711-collab/GuardRail" target="_blank"><span class="dot dot-green"></span>GitHub Repo</a>
+        <span class="cs-badge-btn"><span class="dot dot-gold"></span>97.3% PII Recall</span>
+        <span class="cs-badge-btn"><span class="dot dot-red"></span>Hallucination Score</span>
+        <span class="cs-badge-btn"><span class="dot dot-teal"></span>Proxy Layer</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE ══ -->
+<div class="page">
+
+<section id="hero">
+  <div class="hero-eyebrow">AI Engineer · LLM Infrastructure · Backend · ML Systems</div>
+  <div class="hero-name">GOWTHAM<br><span class="accent">RAJENDRAN</span></div>
+  <div class="hero-title">Building AI systems that serve at scale.</div>
+  <div class="hero-desc">
+    <p><span class="em">AI Engineer & ML Infrastructure Specialist</span> building LLM serving platforms, production RAG systems, and distributed ML infrastructure.</p>
+    <p>I design high-throughput inference systems, multi-agent frameworks, safety layers, and data pipelines — focused on scalability, reliability, and observability.</p>
+    <p>Every project ships as a production system: architecture decisions, load-tested metrics, CI/CD pipelines, and documented tradeoffs.</p>
+  </div>
+  <div class="hero-metrics">
+    <div class="metric-item"><div class="metric-num counter" data-target="3">0</div><div class="metric-label">Years Exp</div></div>
+    <div class="metric-div"></div>
+    <div class="metric-item"><div class="metric-num counter" data-target="10">0</div><div class="metric-label">AI Projects</div></div>
+    <div class="metric-div"></div>
+    <div class="metric-item"><div class="metric-num counter" data-target="500">0</div><div class="metric-label">DSA Solved</div></div>
+    <div class="metric-div"></div>
+    <div class="metric-item"><div class="metric-num" style="font-size:28px;line-height:1.1">IEEE<br>Published</div><div class="metric-label">Transformer LLM</div></div>
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div>Scroll to explore</div>
+</section>
+
+<div class="ticker"><div class="ticker-inner">
+  <div class="ticker-item"><span class="g">vLLM · PagedAttention</span> ·</div>
+  <div class="ticker-item">LangChain · LangGraph ·</div>
+  <div class="ticker-item"><span class="g">RAG · Qdrant · RAGAS</span> ·</div>
+  <div class="ticker-item">GPTQ / AWQ Quant ·</div>
+  <div class="ticker-item"><span class="g">Apache Kafka · Spark</span> ·</div>
+  <div class="ticker-item">Redis · FastAPI ·</div>
+  <div class="ticker-item"><span class="g">Kubernetes · AWS EKS</span> ·</div>
+  <div class="ticker-item">OpenTelemetry · Grafana ·</div>
+  <div class="ticker-item"><span class="g">Multi-Agent · LLM Safety</span> ·</div>
+  <div class="ticker-item">IEEE Published · 500+ DSA ·</div>
+  <div class="ticker-item"><span class="g">vLLM · PagedAttention</span> ·</div>
+  <div class="ticker-item">LangChain · LangGraph ·</div>
+  <div class="ticker-item"><span class="g">RAG · Qdrant · RAGAS</span> ·</div>
+  <div class="ticker-item">GPTQ / AWQ Quant ·</div>
+  <div class="ticker-item"><span class="g">Apache Kafka · Spark</span> ·</div>
+  <div class="ticker-item">Redis · FastAPI ·</div>
+  <div class="ticker-item"><span class="g">Kubernetes · AWS EKS</span> ·</div>
+  <div class="ticker-item">OpenTelemetry · Grafana ·</div>
+</div></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label" data-num="00">About</div>
+  <div class="about-grid">
+    <div class="about-body rv">
+      <p>I'm an AI Engineer focused on <em>LLM infrastructure</em>, <em>production RAG systems</em>, and <em>distributed ML serving</em>.</p>
+      <br>
+      <p>I build high-throughput LLM serving platforms, multi-agent frameworks, safety middleware, and scalable data pipelines — designed for reliability, performance, and observability. My work spans vLLM-based inference optimization, Retrieval-Augmented Generation, multi-agent orchestration, and cloud-native ML deployments on AWS/Kubernetes.</p>
+      <br>
+      <p>Every project is treated as production software — with system design, load testing, CI/CD pipelines, monitoring dashboards, and clear engineering tradeoffs documented.</p>
+      <br>
+      <p>IEEE-published transformer LLM research. MSc Computer Science (AI) from Strathclyde. Currently based in Coimbatore, India — <em>open to AI/ML Engineering, Backend SWE, and Data Engineering roles</em>.</p>
+    </div>
+    <div class="rv d2">
+      <div class="stack-group"><div class="stack-label">LLM & AI</div><div class="stack-tags"><span class="tag">PyTorch</span><span class="tag">Transformers</span><span class="tag">vLLM</span><span class="tag">LangChain</span><span class="tag">LangGraph</span><span class="tag">RAG</span><span class="tag">RAGAS</span><span class="tag">GPTQ/AWQ</span></div></div>
+      <div class="stack-group"><div class="stack-label">Backend</div><div class="stack-tags"><span class="tag">FastAPI</span><span class="tag">Spring Boot</span><span class="tag">Redis</span><span class="tag">Kafka</span><span class="tag">PostgreSQL</span><span class="tag">pgvector</span></div></div>
+      <div class="stack-group"><div class="stack-label">Data Engineering</div><div class="stack-tags"><span class="tag">Apache Spark</span><span class="tag">Delta Lake</span><span class="tag">Airflow</span><span class="tag">Qdrant</span><span class="tag">FAISS</span></div></div>
+      <div class="stack-group"><div class="stack-label">Cloud & Infra</div><div class="stack-tags"><span class="tag">AWS EKS</span><span class="tag">Kubernetes</span><span class="tag">Terraform</span><span class="tag">Docker</span><span class="tag">GitHub Actions</span></div></div>
+      <div class="stack-group"><div class="stack-label">Observability</div><div class="stack-tags"><span class="tag">OpenTelemetry</span><span class="tag">Prometheus</span><span class="tag">Grafana</span><span class="tag">LangSmith</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label" data-num="01">Experience</div>
+  <div class="section-title rv">WORK<br>HISTORY</div>
+  <div class="exp-list">
+
+    <div class="exp-item rv">
+      <div class="exp-meta">
+        <div class="exp-period">Sep 2024 — Present</div>
+        <div class="exp-company">Nitro Solutions</div>
+        <div class="exp-loc">Paisley, UK</div>
+      </div>
+      <div>
+        <div class="exp-role">AI Engineer</div>
+        <ul class="exp-bullets">
+          <li>Reduced feature staleness by <strong>40%</strong> by redesigning Kafka-based event pipelines processing millions of events monthly, enabling sub-100ms inference latency for production ML services.</li>
+          <li>Scaled model-serving infrastructure to support <strong>3× traffic growth</strong> without performance degradation through Kubernetes autoscaling, async request handling, and connection pooling.</li>
+          <li>Lowered p99 API latency by <strong>20%</strong> through query optimization, Redis caching, and database indexing across high-traffic inference endpoints.</li>
+          <li>Improved ML system reliability by implementing idempotent Kafka consumers, dead-letter queues, and automated feature validation — reducing data-quality incidents by <strong>50%</strong>, cutting detection time by <strong>40%</strong>.</li>
+          <li>Accelerated release cycles by <strong>60%</strong> through Dockerized CI/CD pipelines on AWS with rolling deployments and automated rollback, enabling zero-downtime production releases.</li>
+        </ul>
+        <div class="exp-tags"><span class="exp-tag">Python</span><span class="exp-tag">Spring Boot</span><span class="exp-tag">Kafka</span><span class="exp-tag">Kubernetes</span><span class="exp-tag">Redis</span><span class="exp-tag">AWS</span><span class="exp-tag">Prometheus</span></div>
+      </div>
+    </div>
+
+    <div class="exp-item rv d1">
+      <div class="exp-meta">
+        <div class="exp-period">2023 — 2024</div>
+        <div class="exp-company">DRG</div>
+        <div class="exp-loc">Glasgow, UK</div>
+      </div>
+      <div>
+        <div class="exp-role">Junior Data Engineer</div>
+        <ul class="exp-bullets">
+          <li>Reduced Spark batch processing time by <strong>25%</strong> across production pipelines handling millions of records through partition-skew analysis, repartitioning, and salting strategies.</li>
+          <li>Eliminated recurring downstream data-quality failures by building automated validation frameworks (schema integrity, null-rate monitoring, referential consistency).</li>
+          <li>Improved reliability of ML-dependent data platforms by implementing SLA monitoring, freshness tracking, and observability dashboards across 10+ production pipelines.</li>
+        </ul>
+        <div class="exp-tags"><span class="exp-tag">Apache Spark</span><span class="exp-tag">Hadoop</span><span class="exp-tag">Airflow</span><span class="exp-tag">ETL/ELT</span><span class="exp-tag">Grafana</span></div>
+      </div>
+    </div>
+
+    <div class="exp-item rv d2">
+      <div class="exp-meta">
+        <div class="exp-period">Nov 2021 — Jul 2022</div>
+        <div class="exp-company">Modern Infotech</div>
+        <div class="exp-loc">Chennai, India</div>
+      </div>
+      <div>
+        <div class="exp-role">Machine Learning Intern</div>
+        <ul class="exp-bullets">
+          <li>Lifted new-user CTR by <strong>25%</strong> — solved cold-start with hybrid collaborative + content-based filtering using a learned blending layer for sparse interaction history.</li>
+          <li>Improved search NDCG by <strong>15%</strong> through A/B-tested ranking signals (co-occurrence, recency decay); established Precision@K / NDCG offline eval framework adopted as team standard.</li>
+          <li>Raised intent-classification accuracy by <strong>20%</strong> by fine-tuning BERT with task-specific augmentation strategies, reducing chatbot fallback rates in production.</li>
+        </ul>
+        <div class="exp-tags"><span class="exp-tag">TensorFlow</span><span class="exp-tag">BERT</span><span class="exp-tag">NLP</span><span class="exp-tag">A/B Testing</span><span class="exp-tag">scikit-learn</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DSA -->
+<section id="dsa">
+  <div class="section-label" data-num="02">DSA</div>
+  <div class="section-title rv">DATA STRUCTURES<br>&amp; ALGORITHMS</div>
+  <div class="dsa-inner">
+    <div class="rv">
+      <div class="dsa-big-num counter" data-target="500">0</div>
+      <div class="dsa-label">Problems Solved</div>
+      <div class="dsa-cats">
+        <div class="dsa-cat"><div class="dsa-cat-name">Arrays &amp; Hashing</div><div class="dsa-cat-val">Sliding Window · Two Pointer</div></div>
+        <div class="dsa-cat"><div class="dsa-cat-name">Graphs</div><div class="dsa-cat-val">BFS · DFS · Dijkstra</div></div>
+        <div class="dsa-cat"><div class="dsa-cat-name">Dynamic Programming</div><div class="dsa-cat-val">Memoization · Tabulation</div></div>
+        <div class="dsa-cat"><div class="dsa-cat-name">System Design</div><div class="dsa-cat-val">HLD · LLD Fundamentals</div></div>
+      </div>
+    </div>
+    <div class="dsa-body rv d2">
+      <p>Solved <span class="gold">500+ problems</span> across <em>arrays</em>, <em>graphs</em>, <em>dynamic programming</em>, and <em>system design</em> on LeetCode and HackerRank.</p>
+      <br>
+      <p>DSA fundamentals directly inform production decisions: choosing the right data structure, complexity analysis under real constraints, and recognizing when a greedy approach breaks down.</p>
+      <div class="dsa-platforms">
+        <a class="dsa-platform" href="https://leetcode.com/gowtham27rajendran-commits" target="_blank">LeetCode →</a>
+        <a class="dsa-platform" href="https://github.com/gowthamrajendran2711-collab" target="_blank">GitHub →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS — 4 FEATURED -->
+<section id="projects">
+  <div class="section-label" data-num="03">Projects</div>
+  <div class="section-title rv">ENGINEERING<br>HIGHLIGHTS</div>
+
+  <div class="proj-grid">
+
+    <!-- FEATURED: TurboServe -->
+    <div class="proj-featured rv">
+      <div class="proj-teaser">
+        <div class="pt-left">
+          <div class="proj-featured-badge">★ Top Pick · LLM Infrastructure</div>
+          <div class="pt-num">01</div>
+          <div class="pt-cat">LLM Serving · vLLM · Kubernetes · Inference Optimization</div>
+          <div class="pt-name">TurboServe</div>
+          <div class="pt-desc">High-throughput LLM serving platform achieving 12,400 tokens/sec on Llama-3-70B via vLLM PagedAttention, continuous batching, and 4-bit quantization. 4× throughput vs naive serving, 45% cost reduction.</div>
+          <div class="pt-metrics">
+            <div class="pt-metric"><div class="pt-metric-val">12.4K</div><div class="pt-metric-label">Tokens/sec</div></div>
+            <div class="pt-metric"><div class="pt-metric-val">280ms</div><div class="pt-metric-label">P95 TTFT</div></div>
+            <div class="pt-metric"><div class="pt-metric-val">45%</div><div class="pt-metric-label">Cost Down</div></div>
+            <div class="pt-metric"><div class="pt-metric-val">4×</div><div class="pt-metric-label">Throughput</div></div>
+          </div>
+          <div class="pt-tags">
+            <span class="pt-tag">vLLM</span><span class="pt-tag">FastAPI</span><span class="pt-tag">K8s HPA</span><span class="pt-tag">GPTQ/AWQ</span><span class="pt-tag">Prometheus</span><span class="pt-tag">AWS EKS</span>
+          </div>
+          <div class="pt-tradeoff"><strong>Why vLLM over TGI?</strong> — PagedAttention + continuous batching gives the best memory/throughput tradeoff for LLMs at scale. TGI lacks native paged KV-cache management.</div>
+          <div class="pt-actions" style="margin-top:16px">
+            <button class="pt-btn primary" onclick="openModal('cs-turboserve')">Read Case Study →</button>
+            <a class="pt-btn ghost" href="https://github.com/gowthamrajendran2711-collab/TurboServe" target="_blank">⬡ GitHub</a>
+          </div>
+        </div>
+        <div class="pt-right">
+          <div class="mini-arch"><span class="at">Client</span> → FastAPI Gateway
+ │ Auth · Rate limit · SSE
+ ▼
+<span class="ag">vLLM Engine</span>
+ │ PagedAttention
+ │ Continuous batching
+ │ GPTQ/AWQ 4-bit
+ ▼
+<span class="agr">Model A (prod)</span>
+<span class="ab">Shadow → Model B</span>
+ ▼
+K8s HPA (queue-depth)
+<span class="ag">Prometheus + Grafana</span>
+ tok/s · TTFT · GPU%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NeuralRAG -->
+    <div class="rv">
+      <div class="proj-teaser" style="height:100%">
+        <div class="pt-num">02</div>
+        <div class="pt-cat">RAG · Production AI · Hybrid Retrieval · Evaluation</div>
+        <div class="pt-name">NeuralRAG Platform</div>
+        <div class="pt-desc">Production RAG with async ingestion, hybrid dense+sparse retrieval, BGE-Reranker cross-encoder, and RAGAS CI gates. 94.2% faithfulness, p95 &lt;180ms.</div>
+        <div class="pt-metrics">
+          <div class="pt-metric"><div class="pt-metric-val">94.2%</div><div class="pt-metric-label">Faithfulness</div></div>
+          <div class="pt-metric"><div class="pt-metric-val">&lt;180ms</div><div class="pt-metric-label">P95 Latency</div></div>
+        </div>
+        <div class="pt-tags">
+          <span class="pt-tag">Qdrant</span><span class="pt-tag">BGE-Reranker</span><span class="pt-tag">RAGAS</span><span class="pt-tag">Celery</span><span class="pt-tag">LangSmith</span>
+        </div>
+        <div class="pt-actions" style="margin-top:16px">
+          <button class="pt-btn primary" onclick="openModal('cs-neuralrag')">Read Case Study →</button>
+          <a class="pt-btn ghost" href="https://github.com/gowthamrajendran2711-collab/NeuralRAG" target="_blank">⬡ GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- PolyAgent -->
+    <div class="rv d1">
+      <div class="proj-teaser" style="height:100%">
+        <div class="pt-num">03</div>
+        <div class="pt-cat">Multi-Agent · LangGraph · AI Infrastructure</div>
+        <div class="pt-name">PolyAgent Framework</div>
+        <div class="pt-desc">Production multi-agent system: LangGraph supervisor orchestration, 20+ tools, dual memory (Redis + PostgreSQL/pgvector), full OTel trace for every agent step.</div>
+        <div class="pt-metrics">
+          <div class="pt-metric"><div class="pt-metric-val">20+</div><div class="pt-metric-label">Tools</div></div>
+          <div class="pt-metric"><div class="pt-metric-val">&lt;2s</div><div class="pt-metric-label">P95 Tool Call</div></div>
+        </div>
+        <div class="pt-tags">
+          <span class="pt-tag">LangGraph</span><span class="pt-tag">pgvector</span><span class="pt-tag">Redis</span><span class="pt-tag">OpenTelemetry</span>
+        </div>
+        <div class="pt-actions" style="margin-top:16px">
+          <button class="pt-btn primary" onclick="openModal('cs-polyagent')">Read Case Study →</button>
+          <a class="pt-btn ghost" href="https://github.com/gowthamrajendran2711-collab/PolyAgent" target="_blank">⬡ GitHub</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- GuardRail -->
+    <div class="rv d2">
+      <div class="proj-teaser" style="height:100%">
+        <div class="pt-num">04</div>
+        <div class="pt-cat">LLM Safety · PII Detection · Hallucination Scoring</div>
+        <div class="pt-name">GuardRail Safety Layer</div>
+        <div class="pt-desc">LLM safety middleware proxy: 97.3% PII recall (Presidio), dual NLI + LLM-judge hallucination scoring, content filtering, schema validation — &lt;8ms proxy overhead.</div>
+        <div class="pt-metrics">
+          <div class="pt-metric"><div class="pt-metric-val">97.3%</div><div class="pt-metric-label">PII Recall</div></div>
+          <div class="pt-metric"><div class="pt-metric-val">&lt;8ms</div><div class="pt-metric-label">Overhead</div></div>
+        </div>
+        <div class="pt-tags">
+          <span class="pt-tag">Presidio</span><span class="pt-tag">DeBERTa NLI</span><span class="pt-tag">FastAPI</span><span class="pt-tag">Pydantic</span>
+        </div>
+        <div class="pt-actions" style="margin-top:16px">
+          <button class="pt-btn primary" onclick="openModal('cs-guardrail')">Read Case Study →</button>
+          <a class="pt-btn ghost" href="https://github.com/gowthamrajendran2711-collab/GuardRail" target="_blank">⬡ GitHub</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="explore-btn-wrap rv">
+    <a class="explore-btn" href="projects.html">Explore All 10 Projects</a>
+  </div>
+</section>
+
+<!-- SYSTEM NARRATIVE -->
+<section id="narrative">
+  <div class="narrative-inner">
+    <div class="section-label rv" data-num="03.5" style="margin-bottom:28px">System Narrative</div>
+    <div class="narrative-title rv">THESE PROJECTS<br><span style="color:var(--gold)">FORM A STACK</span></div>
+    <div class="narrative-flow rv d1">
+      <div class="nf-step">
+        <div class="nf-step-label">01 · Data</div>
+        <div class="nf-step-name">StreamMind</div>
+        <div class="nf-step-desc">Kafka → vector ingestion</div>
+      </div>
+      <div class="nf-arrow">→</div>
+      <div class="nf-step">
+        <div class="nf-step-label">02 · Retrieve</div>
+        <div class="nf-step-name">NeuralRAG</div>
+        <div class="nf-step-desc">Hybrid search + rerank</div>
+      </div>
+      <div class="nf-arrow">→</div>
+      <div class="nf-step">
+        <div class="nf-step-label">03 · Infer</div>
+        <div class="nf-step-name">TurboServe</div>
+        <div class="nf-step-desc">12K tok/s LLM serving</div>
+      </div>
+      <div class="nf-arrow">→</div>
+      <div class="nf-step">
+        <div class="nf-step-label">04 · Safety</div>
+        <div class="nf-step-name">GuardRail</div>
+        <div class="nf-step-desc">PII + hallucination guard</div>
+      </div>
+    </div>
+    <div class="narrative-body rv d2">
+      StreamMind ingests real-time events into vector stores. NeuralRAG retrieves context from those stores. TurboServe runs the LLM inference. GuardRail validates every output for safety and compliance. These aren't isolated projects — they're the <em>layers of a production LLM platform</em>, designed to fit together.
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTION PROOF -->
+<section id="proof" style="padding:80px 48px">
+  <div class="section-label rv" data-num="03.6">Production Signals</div>
+  <div class="section-title rv" style="margin-bottom:40px">PROOF OF<br>REALITY</div>
+  <div class="proof-grid rv d1">
+    <div class="proof-card">
+      <div class="proof-card-label">Load Test — TurboServe</div>
+      <div class="proof-terminal">
+$ locust -f locustfile.py --headless \
+  -u 500 -r 25 --run-time 300s
+
+<span class="pt-y">Endpoint</span>     <span class="pt-y">RPS</span>   <span class="pt-y">P50</span>   <span class="pt-y">P95</span>   <span class="pt-y">P99</span>
+POST /generate  412   1.2s  1.8s  2.4s
+POST /generate  389   1.3s  2.1s  2.8s
+
+<span class="pt-g">✓</span> 0 failures in 247,200 tokens generated
+<span class="pt-g">✓</span> 12,400 tok/s sustained — 4xA100
+<span class="pt-y">!</span> P99 spike at cold-start (model load)
+  mitigated with pre-warmed replicas</div>
+      <div class="proof-note">Sustained throughput under 500 concurrent users. <strong>12.4K tokens/sec at steady state.</strong> Cold-start spikes pre-warmed in production K8s config.</div>
+    </div>
+    <div class="proof-card">
+      <div class="proof-card-label">RAGAS Eval — NeuralRAG CI Gate</div>
+      <div class="proof-terminal">
+$ python run_ragas_eval.py \
+  --dataset eval_set_200q.json
+
+<span class="pt-t">Metric</span>              <span class="pt-t">Score</span>  <span class="pt-t">Threshold</span>
+faithfulness         <span class="pt-g">0.942</span>  ≥0.90 ✓
+context_recall       <span class="pt-g">0.891</span>  ≥0.85 ✓
+answer_relevancy     <span class="pt-g">0.918</span>  ≥0.88 ✓
+context_precision    <span class="pt-g">0.876</span>  ≥0.80 ✓
+
+<span class="pt-g">✓</span> All gates passed — deploy approved
+<span class="pt-y">!</span> prev faithfulness: 0.71 (before rerank)</div>
+      <div class="proof-note"><strong>RAGAS gates block every deploy</strong> where faithfulness drops below 0.90. Previous score (0.71) before BGE-Reranker was added is preserved in git history.</div>
+    </div>
+    <div class="proof-card">
+      <div class="proof-card-label">CI/CD — GitHub Actions</div>
+      <div class="proof-terminal">
+✓ lint          <span class="pt-g">passed</span>   flake8, black
+✓ unit-tests    <span class="pt-g">passed</span>   124 tests, 0 fail
+✓ integration   <span class="pt-g">passed</span>   Kafka + Redis
+✓ ragas-eval    <span class="pt-g">passed</span>   faithfulness=0.942
+✓ pii-recall    <span class="pt-g">passed</span>   recall=0.973
+✓ docker-build  <span class="pt-g">passed</span>   image: 2.1GB
+✓ deploy-stage  <span class="pt-g">passed</span>   EKS t3.xlarge
+
+<span class="pt-t">Pipeline duration: 6m 14s</span>
+<span class="pt-y">Branch protection: main requires</span>
+<span class="pt-y">all AI quality gates before merge</span></div>
+      <div class="proof-note">Full CI with <strong>AI quality gates</strong> on every PR. RAGAS faithfulness and PII recall block merges if below threshold. LLM eval in CI pipeline.</div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label" data-num="04">Skills</div>
+  <div class="section-title rv">TECHNICAL<br>DEPTH</div>
+  <div class="skills-intro rv">
+    Skills aren't a list — they're <em>engineering decisions</em>. Below: what I use, how well I use it, and why I chose it over the alternative.
+  </div>
+  <div class="skills-matrix rv d1">
+    <div class="skill-block">
+      <div class="skill-block-title">LLM & AI</div>
+      <div class="skill-item"><span class="skill-name">PyTorch / Transformers</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="90" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">vLLM / Serving</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="88" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">LangChain / LangGraph</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="87" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">RAG / Vector Search</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="92" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">RAGAS / LLM Eval</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="85" style="width:0%"></div></div></div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-block-title">Backend Engineering</div>
+      <div class="skill-item"><span class="skill-name">FastAPI / Flask</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="92" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">Spring Boot</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="85" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">Redis + Lua</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="88" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">PostgreSQL / pgvector</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="86" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">Apache Kafka</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="85" style="width:0%"></div></div></div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-block-title">Data Engineering</div>
+      <div class="skill-item"><span class="skill-name">Apache Spark</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="88" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">Qdrant / FAISS</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="87" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">Airflow / ETL</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="84" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">Delta Lake / Iceberg</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="82" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">OpenTelemetry</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="83" style="width:0%"></div></div></div>
+    </div>
+    <div class="skill-block">
+      <div class="skill-block-title">Infra + DSA</div>
+      <div class="skill-item"><span class="skill-name">Kubernetes / AWS EKS</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="88" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">Terraform</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="82" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">GitHub Actions CI/CD</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="87" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">Python</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="95" style="width:0%"></div></div></div>
+      <div class="skill-item"><span class="skill-name">DSA (500+ solved)</span><div class="skill-bar-wrap"><div class="skill-bar" data-w="88" style="width:0%"></div></div></div>
+    </div>
+  </div>
+  <div class="skills-reasoning rv d2">
+    <div class="sr-box">
+      <div class="sr-title">Why vLLM over TGI?</div>
+      <div class="sr-choice">vLLM</div>
+      <div class="sr-body"><strong>TGI</strong> is solid for HuggingFace model serving but lacks vLLM's PagedAttention memory management. <strong>vLLM</strong> wins at scale: PagedAttention eliminates memory fragmentation, continuous batching removes fixed batch slots, and the Python API integrates cleanly into FastAPI. For multi-GPU LLM serving where throughput and memory efficiency matter, vLLM is the clear choice.</div>
+    </div>
+    <div class="sr-box">
+      <div class="sr-title">Why Qdrant over Pinecone?</div>
+      <div class="sr-choice">Qdrant</div>
+      <div class="sr-body"><strong>Pinecone</strong> is fully managed and zero-ops — great for quick prototypes. <strong>Qdrant</strong> runs identically in Docker locally and Kubernetes in prod. Full HNSW parameter control (ef, m), payload filtering built-in, no vendor lock-in. For production systems requiring multi-KB routing, custom filtering, and self-hosted compliance, Qdrant wins.</div>
+    </div>
+    <div class="sr-box">
+      <div class="sr-title">Why LangGraph over CrewAI?</div>
+      <div class="sr-choice">LangGraph</div>
+      <div class="sr-body"><strong>CrewAI</strong> is fast to prototype but opaque for debugging — hard to inspect intermediate states. <strong>LangGraph</strong> gives explicit StateGraph control: every node, edge, and state transition is defined and testable. For production multi-agent systems where you need to trace, debug, and monitor each step, that explicitness is non-negotiable.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ENGINEERING PRINCIPLES -->
+<section id="principles">
+  <div class="section-label rv" data-num="05">Principles</div>
+  <div class="section-title rv">ENGINEERING<br>THINKING</div>
+  <div class="principles-grid rv d1">
+    <div class="principle-box">
+      <div class="principle-icon">01</div>
+      <div class="principle-title">Eval Before Deploy</div>
+      <div class="principle-body">LLM quality can't be guessed. <em>RAGAS gates, faithfulness thresholds, and PII recall checks in CI</em> — every model update earns its way to production with data, not intuition.</div>
+    </div>
+    <div class="principle-box">
+      <div class="principle-icon">02</div>
+      <div class="principle-title">Measure the Hot Path</div>
+      <div class="principle-body">Latency percentiles, throughput, token generation rate. <em>Every architectural decision — SHAP caching, paged KV-cache, hybrid retrieval — is backed by numbers.</em> Gut feelings are hypotheses.</div>
+    </div>
+    <div class="principle-box">
+      <div class="principle-icon">03</div>
+      <div class="principle-title">Prefer Horizontal Scale</div>
+      <div class="principle-body">Vertical scaling has a ceiling. <em>Partitioned Kafka topics, stateless FastAPI workers, Kubernetes HPA on queue depth</em> — systems designed to scale without rewrites.</div>
+    </div>
+    <div class="principle-box">
+      <div class="principle-icon">04</div>
+      <div class="principle-title">Design for Failure</div>
+      <div class="principle-body">Assume every component breaks. <em>DLQs, circuit breakers, fallback agents, retries with exponential backoff</em> — built before they're needed, not after the incident.</div>
+    </div>
+    <div class="principle-box">
+      <div class="principle-icon">05</div>
+      <div class="principle-title">Observe Everything</div>
+      <div class="principle-body">OTel traces for every agent step and LLM call. Prometheus metrics from token throughput to GPU utilization. <em>Dark systems fail silently; observable systems fail loudly and fast.</em></div>
+    </div>
+    <div class="principle-box">
+      <div class="principle-icon">06</div>
+      <div class="principle-title">Own the Tradeoffs</div>
+      <div class="principle-body">Every choice is a tradeoff. <em>Understand what you're giving up,</em> document it, and revisit it when constraints change. vLLM vs TGI, Qdrant vs Pinecone, NLI vs LLM-judge — context decides.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-title rv">LET'S<br><span class="line2">BUILD</span><br>TOGETHER</div>
+  <div class="contact-links rv d2">
+    <a class="contact-link" href="mailto:gowtham27raja@gmail.com"><span class="cl-label">Email</span><span class="cl-val">gowtham27raja@gmail.com</span></a>
+    <a class="contact-link" href="https://www.linkedin.com/in/gowtham-rajendran-ai" target="_blank"><span class="cl-label">LinkedIn</span><span class="cl-val">gowtham-rajendran-ai</span></a>
+    <a class="contact-link" href="https://github.com/gowthamrajendran2711-collab" target="_blank"><span class="cl-label">GitHub</span><span class="cl-val">gowthamrajendran2711-collab</span></a>
+    <a class="contact-link" href="tel:+919629881914"><span class="cl-label">Phone</span><span class="cl-val">+91 96298 81914</span></a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-copy">© 2025 Gowtham Rajendran</div>
+  <div class="footer-right">Designed &amp; built from scratch · <span class="gold">Coimbatore, India</span></div>
+</footer>
+</div>
+
+<script>
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,.proj-teaser,.tag,.cs-close').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hovering'));
+});
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60));
+
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+class P{constructor(){this.reset()}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.25;this.vy=(Math.random()-.5)*.25;this.r=Math.random()*1.1+.3;this.a=Math.random()*.4+.08}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0)this.x=W;if(this.x>W)this.x=0;if(this.y<0)this.y=H;if(this.y>H)this.y=0}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(201,168,76,${this.a})`;ctx.fill()}}
+const pts=Array.from({length:100},()=>new P());
+(function anim(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.update();p.draw()});for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<110){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(201,168,76,${.1*(1-d/110)})`;ctx.lineWidth=.5;ctx.stroke()}}requestAnimationFrame(anim)})();
+
+const rvEls=document.querySelectorAll('.rv');
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.06});
+rvEls.forEach(el=>obs.observe(el));
+
+const cObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){const el=e.target,tgt=+el.dataset.target,step=tgt/60;let c=0;const t=setInterval(()=>{c+=step;if(c>=tgt){el.textContent=tgt;clearInterval(t);return}el.textContent=Math.floor(c)},16);cObs.unobserve(el)}})},{threshold:.4});
+document.querySelectorAll('.counter').forEach(el=>cObs.observe(el));
+
+const sObs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.style.width=e.target.dataset.w+'%';sObs.unobserve(e.target)}})},{threshold:.2});
+document.querySelectorAll('.skill-bar').forEach(b=>sObs.observe(b));
+
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{e.preventDefault();document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior:'smooth'})});
+});
+
+function openModal(id){const el=document.getElementById(id);el.classList.add('open');document.body.style.overflow='hidden';el.scrollTop=0}
+function closeModal(id){const el=document.getElementById(id);el.classList.remove('open');document.body.style.overflow=''}
+document.querySelectorAll('.cs-overlay').forEach(overlay=>{
+  overlay.addEventListener('click',function(e){if(e.target===this)closeModal(this.id)});
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')document.querySelectorAll('.cs-overlay.open').forEach(el=>closeModal(el.id));
+});
+</script>
+</body>
+</html>

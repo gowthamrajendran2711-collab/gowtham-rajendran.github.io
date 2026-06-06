@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Projects — Gowtham Rajendran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06060a;--bg2:#0b0b10;--bg3:#111118;--surface:#16161e;
+  --border:rgba(255,255,255,.06);--border2:rgba(255,255,255,.11);
+  --gold:#c9a84c;--gold2:#e8c870;--gold-dim:rgba(201,168,76,.13);--gold-glow:rgba(201,168,76,.05);
+  --text:#e8e4dd;--text2:#9a9490;--text3:#4e4c48;
+  --green:#3ddc84;--teal:#4bc8c8;--red:#e05555;--blue:#5588e0;--purple:#9966cc;
+  --ff-d:'Bebas Neue',sans-serif;--ff-s:'Cormorant Garamond',serif;--ff-m:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--ff-m);font-size:13px;font-weight:300;line-height:1.7;overflow-x:hidden;cursor:none}
+::selection{background:var(--gold-dim);color:var(--gold2)}
+
+#cursor{position:fixed;top:0;left:0;z-index:9999;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:transform .15s,background .2s}
+#cursor-ring{position:fixed;top:0;left:0;z-index:9998;width:32px;height:32px;border:1px solid rgba(201,168,76,.4);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s}
+body.hovering #cursor{transform:translate(-50%,-50%) scale(2.5);background:var(--gold2)}
+body.hovering #cursor-ring{width:48px;height:48px;opacity:.4}
+canvas#canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 48px;border-bottom:1px solid var(--border);background:rgba(6,6,10,.92);backdrop-filter:blur(14px)}
+.nav-logo{font-family:var(--ff-d);font-size:22px;letter-spacing:.15em;color:var(--gold);text-decoration:none}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{color:var(--text3);text-decoration:none;font-size:10px;letter-spacing:.2em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover,.nav-links a.active{color:var(--gold)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+.nav-status{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--text3);letter-spacing:.1em}
+.nav-gh{display:flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid var(--border2);text-decoration:none;color:var(--text2);font-size:10px;letter-spacing:.15em;text-transform:uppercase;transition:color .2s,border-color .2s}
+.nav-gh:hover{color:var(--gold);border-color:var(--gold)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.page{position:relative;z-index:1;padding-top:80px}
+
+/* Page Header */
+.pg-header{padding:80px 48px 48px;border-bottom:1px solid var(--border)}
+.pg-eyebrow{font-size:10px;letter-spacing:.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;display:flex;align-items:center;gap:16px}
+.pg-eyebrow::before{content:'';display:block;width:40px;height:1px;background:var(--gold)}
+.pg-title{font-family:var(--ff-d);font-size:clamp(60px,9vw,120px);line-height:.88;color:var(--text);margin-bottom:24px}
+.pg-title .accent{color:var(--gold)}
+.pg-desc{max-width:640px;color:var(--text2);line-height:1.8;font-family:var(--ff-s);font-size:17px;font-weight:300}
+.pg-desc em{color:var(--text);font-style:italic}
+
+/* Filter bar */
+.filter-bar{padding:28px 48px;background:var(--bg3);border-bottom:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filter-label{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--text3);margin-right:8px}
+.filter-btn{padding:5px 14px;border:1px solid var(--border2);font-size:9px;color:var(--text3);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;background:none;font-family:var(--ff-m);transition:all .2s}
+.filter-btn:hover,.filter-btn.active{border-color:var(--gold);color:var(--gold);background:var(--gold-dim)}
+.filter-count{font-size:9px;color:var(--text3);margin-left:auto}
+
+/* Projects Grid */
+.all-projects{padding:48px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px}
+.proj-card{background:var(--bg3);padding:36px;position:relative;overflow:hidden;transition:background .3s;display:flex;flex-direction:column}
+.proj-card:hover{background:var(--surface)}
+.proj-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.proj-card:hover::after{transform:scaleX(1)}
+
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.pc-num{font-family:var(--ff-d);font-size:36px;color:var(--border2);line-height:1;transition:color .3s}
+.proj-card:hover .pc-num{color:var(--gold-dim)}
+.pc-featured-badge{font-size:8px;letter-spacing:.2em;color:var(--gold);padding:3px 8px;border:1px solid rgba(201,168,76,.3);background:rgba(201,168,76,.06);text-transform:uppercase}
+
+.pc-cat{font-size:9px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.pc-name{font-family:var(--ff-d);font-size:clamp(22px,2.2vw,30px);line-height:.95;color:var(--text);margin-bottom:10px}
+.pc-desc{font-family:var(--ff-s);font-size:14px;font-weight:300;line-height:1.7;color:var(--text2);margin-bottom:16px;flex:1}
+
+/* Metrics row */
+.pc-metrics{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;padding:14px;background:rgba(0,0,0,.2);border:1px solid var(--border)}
+.pc-metric{display:flex;flex-direction:column;gap:2px}
+.pc-metric-val{font-family:var(--ff-d);font-size:20px;color:var(--gold);line-height:1}
+.pc-metric-label{font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--text3)}
+
+/* Perf badges */
+.pc-badges{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px}
+.pc-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid var(--border2);font-size:8px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase}
+.pc-badge .dot{width:4px;height:4px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot-green{background:var(--green)}.dot-gold{background:var(--gold)}.dot-blue{background:var(--blue)}.dot-teal{background:var(--teal)}.dot-red{background:var(--red)}.dot-purple{background:var(--purple)}
+
+.pc-tags{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:20px}
+.pc-tag{padding:2px 7px;border:1px solid var(--border);font-size:8px;color:var(--text3);letter-spacing:.06em}
+
+/* Terminal snippet */
+.pc-terminal{background:#040406;border:1px solid rgba(255,255,255,.04);padding:12px 14px;font-family:var(--ff-m);font-size:9px;line-height:1.85;color:var(--text3);margin-bottom:16px;overflow-x:auto}
+.pc-terminal .tg{color:var(--green)}.pc-terminal .ty{color:var(--gold)}.pc-terminal .tr{color:var(--red)}.pc-terminal .tt{color:var(--teal)}.pc-terminal .tb{color:var(--blue)}
+
+/* Tradeoff note */
+.pc-tradeoff{padding:9px 12px;background:rgba(201,168,76,.03);border-left:2px solid var(--gold-dim);font-size:9px;color:var(--text3);line-height:1.6;margin-bottom:16px}
+.pc-tradeoff strong{color:var(--gold)}
+
+.pc-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.pc-btn{padding:7px 14px;font-size:9px;letter-spacing:.15em;text-transform:uppercase;text-decoration:none;transition:all .2s;display:inline-flex;align-items:center;gap:5px;cursor:pointer;background:none;font-family:var(--ff-m)}
+.pc-btn.primary{border:1px solid var(--gold);color:var(--gold)}
+.pc-btn.primary:hover{background:var(--gold);color:#000}
+.pc-btn.ghost{border:1px solid var(--border2);color:var(--text2)}
+.pc-btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+
+/* IEEE pub callout */
+.ieee-callout{margin:0 48px 2px;padding:24px 32px;background:var(--bg3);border-left:3px solid var(--gold);display:flex;align-items:center;gap:40px}
+.ieee-label{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.ieee-title{font-family:var(--ff-s);font-size:17px;font-weight:300;color:var(--text);font-style:italic;margin-bottom:4px}
+.ieee-meta{font-size:10px;color:var(--text3)}
+.ieee-badge{padding:5px 14px;border:1px solid rgba(201,168,76,.4);font-size:9px;letter-spacing:.15em;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+
+/* RV animations */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.rv.vis{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.06s}.d2{transition-delay:.12s}.d3{transition-delay:.18s}.d4{transition-delay:.24s}.d5{transition-delay:.30s}.d6{transition-delay:.36s}.d7{transition-delay:.42s}.d8{transition-delay:.48s}.d9{transition-delay:.54s}
+
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:var(--border2)}::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+
+footer{padding:28px 48px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);margin-top:0}
+.footer-copy{font-size:10px;color:var(--text3)}
+.footer-right{font-size:10px;color:var(--text3)}
+.footer-right .gold{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="cursor"></div><div id="cursor-ring"></div>
+<canvas id="canvas"></canvas>
+
+<nav id="nav">
+  <a class="nav-logo" href="index.html">GR</a>
+  <ul class="nav-links">
+    <li><a href="index.html#about">About</a></li>
+    <li><a href="index.html#experience">Experience</a></li>
+    <li><a href="index.html#dsa">DSA</a></li>
+    <li><a href="index.html#projects">Highlights</a></li>
+    <li><a href="projects.html" class="active">All Projects</a></li>
+    <li><a href="index.html#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-status"><span class="status-dot"></span><span>Available · India</span></div>
+    <a class="nav-gh" href="https://github.com/gowthamrajendran2711-collab" target="_blank">⬡ GitHub</a>
+  </div>
+</nav>
+
+<div class="page">
+
+<!-- PAGE HEADER -->
+<div class="pg-header">
+  <div class="pg-eyebrow">10 Production Projects</div>
+  <div class="pg-title">ALL<br><span class="accent">PROJECTS</span></div>
+  <div class="pg-desc">
+    Every project is production-engineered: architecture diagrams, load-tested metrics, CI/CD pipelines, and documented tradeoffs. 
+    Spanning <em>LLM infrastructure</em>, <em>multi-agent systems</em>, <em>RAG platforms</em>, <em>safety layers</em>, and <em>data engineering</em>.
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <span class="filter-label">Filter</span>
+  <button class="filter-btn active" data-filter="all">All (10)</button>
+  <button class="filter-btn" data-filter="llm">LLM Infra</button>
+  <button class="filter-btn" data-filter="rag">RAG / Search</button>
+  <button class="filter-btn" data-filter="agents">Agents</button>
+  <button class="filter-btn" data-filter="safety">Safety / MLOps</button>
+  <button class="filter-btn" data-filter="data">Data Engineering</button>
+  <span class="filter-count" id="filter-count">Showing 10 projects</span>
+</div>
+
+<!-- IEEE PUBLICATION CALLOUT -->
+<div class="ieee-callout rv">
+  <div>
+    <div class="ieee-label">IEEE Publication</div>
+    <div class="ieee-title">Transformer Language Model from Scratch — Pre-training, BPE Tokenization, Multi-head Attention</div>
+    <div class="ieee-meta">PyTorch · BPE Tokenizer · Custom Training Pipeline · Published IEEE · B.Eng Final Year Project</div>
+  </div>
+  <span class="ieee-badge">★ IEEE Published</span>
+</div>
+
+<!-- ALL 10 PROJECTS -->
+<div class="all-projects" id="project-grid">
+
+  <!-- 01: TurboServe -->
+  <div class="proj-card rv" data-tags="llm">
+    <div class="pc-top">
+      <div class="pc-num">01</div>
+      <span class="pc-featured-badge">★ Featured</span>
+    </div>
+    <div class="pc-cat">LLM Serving · vLLM · Kubernetes</div>
+    <div class="pc-name">TurboServe</div>
+    <div class="pc-desc">High-throughput LLM serving: vLLM PagedAttention, continuous batching, GPTQ/AWQ 4-bit quantization, K8s HPA on queue depth. Shadow deployments for zero-risk model upgrades.</div>
+    <div class="pc-metrics">
+      <div class="pc-metric"><div class="pc-metric-val">12.4K</div><div class="pc-metric-label">Tokens/sec</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">280ms</div><div class="pc-metric-label">P95 TTFT</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">45%</div><div class="pc-metric-label">Cost Down</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">4×</div><div class="pc-metric-label">Throughput</div></div>
+    </div>
+    <div class="pc-terminal">
+$ vllm serve meta-llama/Llama-3-70b \
+  --quantization awq --tensor-parallel 4
+<span class="tg">✓</span> PagedAttention enabled — paged KV-cache
+<span class="tg">✓</span> Continuous batching — no fixed slots
+<span class="ty">throughput: 12,400 tok/s @ 94% GPU util</span>
+<span class="ty">p95 TTFT: 280ms · p99 TTFT: 380ms</span></div>
+    <div class="pc-badges">
+      <span class="pc-badge"><span class="dot dot-green"></span>PagedAttention</span>
+      <span class="pc-badge"><span class="dot dot-gold"></span>12.4K tok/s</span>
+      <span class="pc-badge"><span class="dot dot-teal"></span>K8s HPA</span>
+      <span class="pc-badge"><span class="dot dot-blue"></span>Shadow Deploy</span>
+    </div>
+    <div class="pc-tradeoff"><strong>vLLM over TGI</strong> — PagedAttention eliminates KV-cache fragmentation. TGI lacks paged memory management.</div>
+    <div class="pc-tags"><span class="pc-tag">vLLM</span><span class="pc-tag">FastAPI</span><span class="pc-tag">Kubernetes</span><span class="pc-tag">GPTQ</span><span class="pc-tag">Prometheus</span><span class="pc-tag">AWS EKS</span></div>
+    <div class="pc-actions">
+      <a class="pc-btn primary" href="https://github.com/gowthamrajendran2711-collab/TurboServe" target="_blank">⬡ GitHub</a>
+    </div>
+  </div>
+
+  <!-- 02: NeuralRAG -->
+  <div class="proj-card rv d1" data-tags="rag">
+    <div class="pc-top">
+      <div class="pc-num">02</div>
+      <span class="pc-featured-badge">★ Featured</span>
+    </div>
+    <div class="pc-cat">RAG · Hybrid Retrieval · RAGAS Evaluation</div>
+    <div class="pc-name">NeuralRAG Platform</div>
+    <div class="pc-desc">Production RAG with async multi-format ingestion, hybrid dense+sparse retrieval (RRF fusion), BGE-Reranker cross-encoder, and RAGAS automated eval CI gates. Multi-KB routing.</div>
+    <div class="pc-metrics">
+      <div class="pc-metric"><div class="pc-metric-val">94.2%</div><div class="pc-metric-label">Faithfulness</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">&lt;180ms</div><div class="pc-metric-label">P95 Query</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">+8pt</div><div class="pc-metric-label">Rerank Gain</div></div>
+    </div>
+    <div class="pc-terminal">
+$ python run_ragas_eval.py --dataset eval.json
+<span class="tg">✓</span> faithfulness:      0.942  ≥0.90
+<span class="tg">✓</span> context_recall:    0.891  ≥0.85
+<span class="tg">✓</span> answer_relevancy:  0.918  ≥0.88
+<span class="ty">Prev (no reranker): faithfulness=0.71</span></div>
+    <div class="pc-badges">
+      <span class="pc-badge"><span class="dot dot-green"></span>94.2% Faithfulness</span>
+      <span class="pc-badge"><span class="dot dot-teal"></span>RAGAS CI Gate</span>
+      <span class="pc-badge"><span class="dot dot-purple"></span>Hybrid RRF</span>
+    </div>
+    <div class="pc-tradeoff"><strong>Qdrant over Pinecone</strong> — full HNSW control, multi-KB payload filtering, no vendor lock-in. Identical API local → K8s prod.</div>
+    <div class="pc-tags"><span class="pc-tag">Qdrant</span><span class="pc-tag">BGE-Reranker</span><span class="pc-tag">BM25</span><span class="pc-tag">RAGAS</span><span class="pc-tag">Celery</span><span class="pc-tag">LangSmith</span></div>
+    <div class="pc-actions">
+      <a class="pc-btn primary" href="https://github.com/gowthamrajendran2711-collab/NeuralRAG" target="_blank">⬡ GitHub</a>
+    </div>
+  </div>
+
+  <!-- 03: PolyAgent -->
+  <div class="proj-card rv d2" data-tags="agents">
+    <div class="pc-top">
+      <div class="pc-num">03</div>
+      <span class="pc-featured-badge">★ Featured</span>
+    </div>
+    <div class="pc-cat">Multi-Agent · LangGraph · AI Infrastructure</div>
+    <div class="pc-name">PolyAgent Framework</div>
+    <div class="pc-desc">LangGraph-based multi-agent system: supervisor orchestration, 20+ tools (web, code, data), dual memory (Redis + PostgreSQL/pgvector), sandboxed code execution, full OTel traces.</div>
+    <div class="pc-metrics">
+      <div class="pc-metric"><div class="pc-metric-val">20+</div><div class="pc-metric-label">Tools</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">&lt;2s</div><div class="pc-metric-label">P95 Tool Call</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">4.2</div><div class="pc-metric-label">Avg Tool Calls</div></div>
+    </div>
+    <div class="pc-terminal">
+<span class="ty">Task</span>: "Research competitors and write analysis"
+<span class="tt">ORCHESTRATOR</span> → route: research + analysis
+<span class="tg">research_agent</span> called web_search ×3
+<span class="tg">analysis_agent</span> called data_tools ×2
+<span class="tt">DONE</span> — confidence: 0.91 · cost: $0.14</div>
+    <div class="pc-badges">
+      <span class="pc-badge"><span class="dot dot-gold"></span>LangGraph</span>
+      <span class="pc-badge"><span class="dot dot-teal"></span>OTel Traces</span>
+      <span class="pc-badge"><span class="dot dot-blue"></span>Dual Memory</span>
+    </div>
+    <div class="pc-tradeoff"><strong>LangGraph over CrewAI</strong> — explicit StateGraph gives full debugging control. CrewAI is a black box in production.</div>
+    <div class="pc-tags"><span class="pc-tag">LangGraph</span><span class="pc-tag">pgvector</span><span class="pc-tag">Redis</span><span class="pc-tag">OpenTelemetry</span><span class="pc-tag">Docker sandbox</span></div>
+    <div class="pc-actions">
+      <a class="pc-btn primary" href="https://github.com/gowthamrajendran2711-collab/PolyAgent" target="_blank">⬡ GitHub</a>
+    </div>
+  </div>
+
+  <!-- 04: GuardRail -->
+  <div class="proj-card rv d3" data-tags="safety">
+    <div class="pc-top">
+      <div class="pc-num">04</div>
+      <span class="pc-featured-badge">★ Featured</span>
+    </div>
+    <div class="pc-cat">LLM Safety · PII Detection · Hallucination Scoring</div>
+    <div class="pc-name">GuardRail Safety Layer</div>
+    <div class="pc-desc">LLM safety middleware proxy — OpenAI-compatible API. PII detection (Presidio, 50+ types), dual NLI + LLM-judge hallucination scoring, content filtering, schema validation, GDPR audit log.</div>
+    <div class="pc-metrics">
+      <div class="pc-metric"><div class="pc-metric-val">97.3%</div><div class="pc-metric-label">PII Recall</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">2.1%</div><div class="pc-metric-label">False Pos</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">&lt;8ms</div><div class="pc-metric-label">Overhead</div></div>
+    </div>
+    <div class="pc-terminal">
+<span class="ty">INPUT</span>: "My SSN is 123-45-6789, email is ..."
+<span class="tg">PII</span>   Presidio: SSN, EMAIL detected
+<span class="tg">MASK</span>  → "My SSN is [REDACTED-SSN], ..."
+<span class="ty">NLI</span>   hallucination score: 0.82 → PASS
+<span class="tg">✓</span>    response validated + audit logged</div>
+    <div class="pc-badges">
+      <span class="pc-badge"><span class="dot dot-green"></span>97.3% PII Recall</span>
+      <span class="pc-badge"><span class="dot dot-red"></span>Hallucination Score</span>
+      <span class="pc-badge"><span class="dot dot-teal"></span>GDPR Audit Log</span>
+    </div>
+    <div class="pc-tradeoff"><strong>NLI + LLM judge hybrid</strong> — NLI handles 87% under 3ms. LLM judge only on uncertain band. Pure LLM judge doubles cost.</div>
+    <div class="pc-tags"><span class="pc-tag">Presidio</span><span class="pc-tag">DeBERTa NLI</span><span class="pc-tag">FastAPI</span><span class="pc-tag">Pydantic</span><span class="pc-tag">PostgreSQL</span></div>
+    <div class="pc-actions">
+      <a class="pc-btn primary" href="https://github.com/gowthamrajendran2711-collab/GuardRail" target="_blank">⬡ GitHub</a>
+    </div>
+  </div>
+
+  <!-- 05: StreamMind -->
+  <div class="proj-card rv d4" data-tags="data llm">
+    <div class="pc-top">
+      <div class="pc-num">05</div>
+    </div>
+    <div class="pc-cat">Real-Time AI · Kafka Streaming · Vector Search</div>
+    <div class="pc-name">StreamMind</div>
+    <div class="pc-desc">Real-time AI platform connecting Kafka streams to vector search and LLM inference. Faust stream processing, Redis Streams inference queue, on-the-fly embedding, sub-second semantic search on live data.</div>
+    <div class="pc-metrics">
+      <div class="pc-metric"><div class="pc-metric-val">&lt;800ms</div><div class="pc-metric-label">Event → Embed</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">10K+</div><div class="pc-metric-label">Events/sec</div></div>
+    </div>
+    <div class="pc-terminal">
+<span class="ty">Kafka event</span> → Faust consumer
+<span class="tb">embed</span> MiniLM → 384-dim vector
+<span class="tg">upsert</span> Qdrant collection (async)
+<span class="tt">query</span> "recent anomalies in service X"
+<span class="tg">✓</span>    semantic result: 12ms latency</div>
+    <div class="pc-badges">
+      <span class="pc-badge"><span class="dot dot-gold"></span>Real-Time Embed</span>
+      <span class="pc-badge"><span class="dot dot-teal"></span>Faust Streaming</span>
+      <span class="pc-badge"><span class="dot dot-green"></span>&lt;800ms E2E</span>
+    </div>
+    <div class="pc-tags"><span class="pc-tag">Kafka</span><span class="pc-tag">Faust</span><span class="pc-tag">Qdrant</span><span class="pc-tag">Redis Streams</span><span class="pc-tag">MiniLM</span><span class="pc-tag">FastAPI</span></div>
+    <div class="pc-actions">
+      <a class="pc-btn primary" href="https://github.com/gowthamrajendran2711-collab/StreamMind" target="_blank">⬡ GitHub</a>
+    </div>
+  </div>
+
+  <!-- 06: PrometheusMLOps -->
+  <div class="proj-card rv d5" data-tags="safety">
+    <div class="pc-top">
+      <div class="pc-num">06</div>
+    </div>
+    <div class="pc-cat">MLOps · Experiment Tracking · CI/CD · K8s Deploy</div>
+    <div class="pc-name">PrometheusMLOps</div>
+    <div class="pc-desc">Full-lifecycle MLOps platform: distributed Ray training, MLflow experiment tracking with S3 artifact storage, Airflow retraining pipelines, Helm-based K8s deployment with automated rollback.</div>
+    <div class="pc-metrics">
+      <div class="pc-metric"><div class="pc-metric-val">Ray</div><div class="pc-metric-label">Distributed Train</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">MLflow</div><div class="pc-metric-label">Experiment Track</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">Helm</div><div class="pc-metric-label">K8s Deploy</div></div>
+    </div>
+    <div class="pc-terminal">
+✓ data-validation  <span class="tg">passed</span>  schema + nulls
+✓ ray-train        <span class="tg">passed</span>  4-worker cluster
+✓ mlflow-log       <span class="tg">passed</span>  AUC=0.924
+✓ model-eval       <span class="tg">passed</span>  precision gate
+✓ helm-deploy      <span class="tg">passed</span>  EKS prod
+<span class="tt">Pipeline: 14m 22s end-to-end</span></div>
+    <div class="pc-badges">
+      <span class="pc-badge"><span class="dot dot-blue"></span>Ray Training</span>
+      <span class="pc-badge"><span class="dot dot-gold"></span>MLflow</span>
+      <span class="pc-badge"><span class="dot dot-teal"></span>Airflow DAGs</span>
+    </div>
+    <div class="pc-tags"><span class="pc-tag">MLflow</span><span class="pc-tag">Ray</span><span class="pc-tag">Airflow</span><span class="pc-tag">Kubernetes</span><span class="pc-tag">Helm</span><span class="pc-tag">S3</span></div>
+    <div class="pc-actions">
+      <a class="pc-btn primary" href="https://github.com/gowthamrajendran2711-collab/PrometheusMLOps" target="_blank">⬡ GitHub</a>
+    </div>
+  </div>
+
+  <!-- 07: InfraAI -->
+  <div class="proj-card rv d6" data-tags="llm">
+    <div class="pc-top">
+      <div class="pc-num">07</div>
+    </div>
+    <div class="pc-cat">AI Infrastructure · Terraform · Ray · AWS EKS</div>
+    <div class="pc-name">InfraAI</div>
+    <div class="pc-desc">Production AI infra-as-code: Terraform provisions EKS clusters with GPU node groups, Spot instances, Karpenter autoscaler, and Ray distributed computing clusters. Full IaC for AI workloads.</div>
+    <div class="pc-metrics">
+      <div class="pc-metric"><div class="pc-metric-val">Terraform</div><div class="pc-metric-label">IaC</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">Spot</div><div class="pc-metric-label">Cost-Optimized</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">GPU</div><div class="pc-metric-label">Node Groups</div></div>
+    </div>
+    <div class="pc-terminal">
+$ terraform apply -var="gpu_count=4"
+<span class="tg">+</span> aws_eks_cluster.ai_cluster
+<span class="tg">+</span> aws_eks_node_group.gpu_nodes (g5.12xl)
+<span class="tg">+</span> helm_release.ray_cluster
+<span class="tg">+</span> aws_spot_instance_request.workers
+<span class="tg">Apply complete! 47 resources created.</span></div>
+    <div class="pc-badges">
+      <span class="pc-badge"><span class="dot dot-gold"></span>Terraform IaC</span>
+      <span class="pc-badge"><span class="dot dot-blue"></span>EKS + GPU</span>
+      <span class="pc-badge"><span class="dot dot-green"></span>Karpenter</span>
+    </div>
+    <div class="pc-tags"><span class="pc-tag">Terraform</span><span class="pc-tag">AWS EKS</span><span class="pc-tag">Ray</span><span class="pc-tag">Karpenter</span><span class="pc-tag">Helm</span><span class="pc-tag">Spot Instances</span></div>
+    <div class="pc-actions">
+      <a class="pc-btn primary" href="https://github.com/gowthamrajendran2711-collab/InfraAI" target="_blank">⬡ GitHub</a>
+    </div>
+  </div>
+
+  <!-- 08: VecDBBenchmark -->
+  <div class="proj-card rv d7" data-tags="rag data">
+    <div class="pc-top">
+      <div class="pc-num">08</div>
+    </div>
+    <div class="pc-cat">Vector DB · Benchmarking · Scientific Analysis</div>
+    <div class="pc-name">VecDB Benchmark</div>
+    <div class="pc-desc">Scientific benchmark suite comparing Qdrant, Pinecone, Weaviate, Chroma at dataset sizes 100K–100M vectors. Measures insert throughput, p99 query latency, Recall@10, and cost/month.</div>
+    <div class="pc-metrics">
+      <div class="pc-metric"><div class="pc-metric-val">8.2K</div><div class="pc-metric-label">Qdrant Insert/s</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">12ms</div><div class="pc-metric-label">Qdrant P99</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">98.7%</div><div class="pc-metric-label">Recall@10</div></div>
+    </div>
+    <div class="pc-terminal">
+<span class="ty">1M vectors, dim=1536 (text-embedding-3)</span>
+Database    Insert/s  P99ms  R@10   $/mo
+<span class="tg">Qdrant      8,200     12     0.987  $89</span>
+Pinecone    3,100     28     0.981  $210
+Weaviate    2,800     31     0.979  $145
+Chroma      1,200     67     0.961  $0*</div>
+    <div class="pc-badges">
+      <span class="pc-badge"><span class="dot dot-green"></span>Qdrant Winner</span>
+      <span class="pc-badge"><span class="dot dot-gold"></span>100M Vectors</span>
+      <span class="pc-badge"><span class="dot dot-teal"></span>Cost Analysis</span>
+    </div>
+    <div class="pc-tags"><span class="pc-tag">Qdrant</span><span class="pc-tag">Pinecone</span><span class="pc-tag">Weaviate</span><span class="pc-tag">Chroma</span><span class="pc-tag">Locust</span><span class="pc-tag">Python</span></div>
+    <div class="pc-actions">
+      <a class="pc-btn primary" href="https://github.com/gowthamrajendran2711-collab/VecDBBenchmark" target="_blank">⬡ GitHub</a>
+    </div>
+  </div>
+
+  <!-- 09: ChunkMaster -->
+  <div class="proj-card rv d8" data-tags="rag">
+    <div class="pc-top">
+      <div class="pc-num">09</div>
+    </div>
+    <div class="pc-cat">RAG · Chunking Strategies · Retrieval Quality</div>
+    <div class="pc-name">ChunkMaster</div>
+    <div class="pc-desc">Research library for document chunking — 8 strategies including semantic, recursive, late interaction (ColBERT-style), and sliding window. Benchmarked on BEIR and MTEB for downstream retrieval quality.</div>
+    <div class="pc-metrics">
+      <div class="pc-metric"><div class="pc-metric-val">8</div><div class="pc-metric-label">Strategies</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">BEIR</div><div class="pc-metric-label">Benchmark</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">ColBERT</div><div class="pc-metric-label">Late Interact</div></div>
+    </div>
+    <div class="pc-terminal">
+<span class="ty">Strategy        BEIR-NDCG@10  Recall@10</span>
+<span class="tg">Hybrid          0.672         0.891</span>  ← best
+Semantic        0.641         0.864
+Recursive       0.618         0.841
+Sliding Win     0.587         0.813
+<span class="tt">Hybrid = semantic + recursive ensemble</span></div>
+    <div class="pc-badges">
+      <span class="pc-badge"><span class="dot dot-gold"></span>BEIR Benchmark</span>
+      <span class="pc-badge"><span class="dot dot-purple"></span>ColBERT Late Interact</span>
+      <span class="pc-badge"><span class="dot dot-teal"></span>MTEB Eval</span>
+    </div>
+    <div class="pc-tags"><span class="pc-tag">ColBERT</span><span class="pc-tag">sentence-transformers</span><span class="pc-tag">BEIR</span><span class="pc-tag">MTEB</span><span class="pc-tag">tiktoken</span></div>
+    <div class="pc-actions">
+      <a class="pc-btn primary" href="https://github.com/gowthamrajendran2711-collab/ChunkMaster" target="_blank">⬡ GitHub</a>
+    </div>
+  </div>
+
+  <!-- 10: LLMEval -->
+  <div class="proj-card rv d9" data-tags="safety">
+    <div class="pc-top">
+      <div class="pc-num">10</div>
+    </div>
+    <div class="pc-cat">LLM Evaluation · Benchmarking · Quality Metrics</div>
+    <div class="pc-name">LLMEval</div>
+    <div class="pc-desc">Comprehensive LLM evaluation framework covering instruction following, reasoning, coding benchmarks, and custom domain evals. Pluggable metric system supporting RAGAS, BLEU, ROUGE, LLM-judge, and human eval.</div>
+    <div class="pc-metrics">
+      <div class="pc-metric"><div class="pc-metric-val">Multi</div><div class="pc-metric-label">Metric Types</div></div>
+      <div class="pc-metric"><div class="pc-metric-val">CI</div><div class="pc-metric-label">Pipeline Ready</div></div>
+    </div>
+    <div class="pc-terminal">
+$ python evaluate.py --model gpt-4o-mini \
+  --benchmarks mmlu,humaneval,custom
+
+<span class="ty">Benchmark</span>    <span class="ty">Score</span>   <span class="ty">Baseline</span>
+MMLU          <span class="tg">0.812</span>   0.791
+HumanEval     <span class="tg">0.764</span>   0.732
+Custom-RAG    <span class="tg">0.891</span>   0.850</div>
+    <div class="pc-badges">
+      <span class="pc-badge"><span class="dot dot-gold"></span>MMLU / HumanEval</span>
+      <span class="pc-badge"><span class="dot dot-green"></span>CI Pipeline</span>
+      <span class="pc-badge"><span class="dot dot-teal"></span>LLM Judge</span>
+    </div>
+    <div class="pc-tags"><span class="pc-tag">RAGAS</span><span class="pc-tag">MMLU</span><span class="pc-tag">HumanEval</span><span class="pc-tag">LLM-judge</span><span class="pc-tag">FastAPI</span></div>
+    <div class="pc-actions">
+      <a class="pc-btn primary" href="https://github.com/gowthamrajendran2711-collab/LLMEval" target="_blank">⬡ GitHub</a>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-copy">© 2025 Gowtham Rajendran</div>
+  <div class="footer-right"><a href="index.html" style="color:var(--text3);text-decoration:none">← Back to Portfolio</a> · <span class="gold">Coimbatore, India</span></div>
+</footer>
+</div>
+
+<script>
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px'});
+(function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,.proj-card,.filter-btn').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hovering'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hovering'));
+});
+
+const canvas=document.getElementById('canvas'),ctx=canvas.getContext('2d');
+let W,H;
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+class P{constructor(){this.reset()}reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.25;this.vy=(Math.random()-.5)*.25;this.r=Math.random()*1.1+.3;this.a=Math.random()*.4+.08}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0)this.x=W;if(this.x>W)this.x=0;if(this.y<0)this.y=H;if(this.y>H)this.y=0}draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fillStyle=`rgba(201,168,76,${this.a})`;ctx.fill()}}
+const pts=Array.from({length:80},()=>new P());
+(function anim(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.update();p.draw()});for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);if(d<110){ctx.beginPath();ctx.moveTo(pts[i].x,pts[i].y);ctx.lineTo(pts[j].x,pts[j].y);ctx.strokeStyle=`rgba(201,168,76,${.1*(1-d/110)})`;ctx.lineWidth=.5;ctx.stroke()}}requestAnimationFrame(anim)})();
+
+// Scroll reveal
+const rvEls=document.querySelectorAll('.rv');
+const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('vis')}),{threshold:.04});
+rvEls.forEach(el=>obs.observe(el));
+
+// Filter
+const filterBtns = document.querySelectorAll('.filter-btn');
+const cards = document.querySelectorAll('.proj-card');
+const countEl = document.getElementById('filter-count');
+filterBtns.forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    filterBtns.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f=btn.dataset.filter;
+    let visible=0;
+    cards.forEach(card=>{
+      const tags=card.dataset.tags||'';
+      const show = f==='all' || tags.includes(f);
+      card.style.display=show?'flex':'none';
+      if(show)visible++;
+    });
+    countEl.textContent=`Showing ${visible} project${visible!==1?'s':''}`;
+  });
+});
+</script>
+</body>
+</html>
